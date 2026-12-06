@@ -627,23 +627,55 @@ function defaultState() {
   };
 }
 
+function hydrateState(parsed) {
+  const base = defaultState();
+  if (!parsed || typeof parsed !== "object") return base;
+
+  // results
+  for (const ev of events) {
+    base.results[ev.id] = { ...(parsed.results?.[ev.id] || {}) };
+  }
+
+  // season picks
+  for (const p of players) {
+    base.seasonPicks[p] = {
+      driverId: parsed.seasonPicks?.[p]?.driverId || "",
+      teamName: parsed.seasonPicks?.[p]?.teamName || ""
+    };
+  }
+
+  // weekly picks + locks (ensures newly added weekends like Round 23 exist)
+  for (const w of weekends) {
+    for (const e2 of w.events) {
+      base.lock[w.id][e2.id] = !!parsed.lock?.[w.id]?.[e2.id];
+    }
+    for (const p of players) {
+      for (const e2 of w.events) {
+        base.weeklyPick[w.id][p][e2.id] = parsed.weeklyPick?.[w.id]?.[p]?.[e2.id] || "";
+      }
+    }
+  }
+
+  base.seasonLock = !!parsed.seasonLock;
+  base.ui.view = parsed.ui?.view || base.ui.view;
+  base.ui.selectedWeekendId = parsed.ui?.selectedWeekendId || base.ui.selectedWeekendId;
+
+  return base;
+}
+
 async function loadStateFromServer() {
   const res = await fetch(`${API_BASE}/state`, { method: "GET" });
   if (!res.ok) throw new Error("Failed to load state");
   const data = await res.json();
-  // If DB row is empty, use defaults
   if (!data || (typeof data === "object" && Object.keys(data).length === 0)) return defaultState();
-  // Merge with defaults to tolerate app updates
-  return { ...defaultState(), ...data };
+  return hydrateState(data);
 }
 
 function loadStateFromLocalCache() {
-  // Optional fallback if you’re offline or the API is down
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
+    return hydrateState(JSON.parse(raw));
   } catch {
     return defaultState();
   }
@@ -1551,6 +1583,7 @@ function wireViewHandlers() {
     btn.addEventListener("click", (e) => {
       const wId = e.target.dataset.lockWeekend;
       const evId = e.target.dataset.lockEvent;
+      if (!state.lock[wId]) state.lock[wId] = {};
       state.lock[wId][evId] = !state.lock[wId][evId];
       saveState();
       render();
@@ -1563,6 +1596,8 @@ function wireViewHandlers() {
       const wId = e.target.dataset.weekend;
       const player = e.target.dataset.player;
       const eventId = e.target.dataset.event;
+      if (!state.weeklyPick[wId]) state.weeklyPick[wId] = {};
+      if (!state.weeklyPick[wId][player]) state.weeklyPick[wId][player] = {};
       state.weeklyPick[wId][player][eventId] = e.target.value;
       saveState();
       render();
@@ -1575,6 +1610,7 @@ function wireViewHandlers() {
       if (state.seasonLock) return; // hard guard
       const kind = e.target.dataset.season;
       const player = e.target.dataset.player;
+      if (!state.seasonPicks[player]) state.seasonPicks[player] = { driverId: "", teamName: "" };
       if (kind === "driver") state.seasonPicks[player].driverId = e.target.value;
       if (kind === "team") state.seasonPicks[player].teamName = e.target.value;
       saveState();
@@ -1701,35 +1737,7 @@ document.getElementById("fileImport").addEventListener("change", async (e) => {
 
   try {
     const imported = JSON.parse(text);
-    const base = defaultState();
-
-    // results
-    for (const ev of events) base.results[ev.id] = { ...(imported.results?.[ev.id] || {}) };
-
-    // season picks
-    for (const p of players) {
-      base.seasonPicks[p] = {
-        driverId: imported.seasonPicks?.[p]?.driverId || "",
-        teamName: imported.seasonPicks?.[p]?.teamName || ""
-      };
-    }
-
-    // weekly picks + locks
-    for (const w of weekends) {
-      for (const e2 of w.events) base.lock[w.id][e2.id] = !!imported.lock?.[w.id]?.[e2.id];
-      for (const p of players) {
-        for (const e2 of w.events) base.weeklyPick[w.id][p][e2.id] = imported.weeklyPick?.[w.id]?.[p]?.[e2.id] || "";
-      }
-    }
-
-    // season lock
-    base.seasonLock = !!imported.seasonLock;
-
-    // ui
-    base.ui.view = imported.ui?.view || base.ui.view;
-    base.ui.selectedWeekendId = imported.ui?.selectedWeekendId || base.ui.selectedWeekendId;
-
-    state = base;
+    state = hydrateState(imported);
     saveState();
     render();
     alert("Imported!");
