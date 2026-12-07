@@ -20,7 +20,7 @@
   --border:rgba(255,255,255,.08);
   --border-strong:rgba(255,255,255,.18);
 
-  --accent:#e10600; /* F1 Red */
+  --accent:#e10600;
   --accent-soft:rgba(225,6,0,.18);
 
   --radius:18px;
@@ -298,7 +298,7 @@ button:focus{
       <div class="small">Weekly driver picks, sprint &amp; GP scoring, and season standings.</div>
     </div>
     <div class="row">
-      <span id="syncStatus" class="pill warn">Connecting...</span>
+      <span id="saveStatus" class="pill warn">Connecting...</span>
       <button class="btn" id="btnReloadServer">Reload</button>
       <button class="btn" id="btnExport">Export JSON</button>
       <label class="btn" style="cursor:pointer;">
@@ -324,24 +324,24 @@ button:focus{
    CONFIG & DATA
 ========================================================= */
 const API_BASE = "https://f1-dinner-cup-api.spitlerj07.workers.dev";
-const JOLPICA_BASE = "https://api.jolpi.ca/ergast/f1";
+const jolpica_BASE = "https://api.jolpi.ca/ergast/f1";
 const jolpica_SEASON = "2026";
 const STORAGE_KEY = "spitler_f1_fantasy_server_cache_v1";
 
 const players = ["Jason", "Erika", "Archer"];
 
 const teamColors = {
-  mclaren:      { bg: "#FF8000", fg: "#111111" },
-  ferrari:      { bg: "#E80020", fg: "#FFFFFF" },
-  red_bull:     { bg: "#3671C6", fg: "#FFFFFF" },
-  mercedes:     { bg: "#27F4D2", fg: "#111111" },
-  aston_martin: { bg: "#229971", fg: "#FFFFFF" },
-  alpine:       { bg: "#0093CC", fg: "#FFFFFF" },
-  williams:     { bg: "#64C4FF", fg: "#111111" },
-  rb:           { bg: "#6692FF", fg: "#111111" },
-  audi:         { bg: "#E10600", fg: "#FFFFFF" },
-  haas:         { bg: "#B6BABD", fg: "#111111" },
-  cadillac:     { bg: "#1E293B", fg: "#F8FAFC" }
+  alpine:       { bg: "#061a4d", fg: "#FF88BD" },
+  aston_martin: { bg: "#00665e", fg: "#b9c600" },
+  audi:         { bg: "#101319", fg: "#ffffff" },
+  cadillac:     { bg: "#ffffff", fg: "#000000" },
+  ferrari:      { bg: "#da291c", fg: "#ffffff" },
+  haas:         { bg: "#e6002d", fg: "#000000" },
+  mclaren:      { bg: "#ff8000", fg: "#111111" },
+  mercedes:     { bg: "#00f5d0", fg: "#111111" },
+  rb:           { bg: "#070b36", fg: "#ffffff" },
+  red_bull:     { bg: "#00162b", fg: "#db0a40" },
+  williams:     { bg: "#041E42", fg: "#00A3E0" }
 };
 
 const drivers = [
@@ -371,7 +371,7 @@ const drivers = [
 
 const teams = [...new Set(drivers.map(d => d.team))].sort();
 const constructorIdByTeam = Object.fromEntries(drivers.map(d => [d.team, d.constructorId]));
-const driverById = Object.fromEntries(drivers.map(d => [d.driverId, d]));
+const driverMap = Object.fromEntries(drivers.map(d => [d.driverId, d]));
 
 const jolpica_DRIVER_ID_ALIASES = {
   verstappen: "max_verstappen",
@@ -487,15 +487,15 @@ const weekends = [
     label: "Italian GP (Round 13)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP13", label: "Italian GP @ Monza", type: "GP", dateTimeText: "Sunday 9/6 @ 9:00 AM" }
+      { id: "GP13", label: "Italian GP @ Autodromo Nazionale Monza", type: "GP", dateTimeText: "Sunday 9/6 @ 9:00 AM" }
     ]
   },
   {
     id: "14",
-    label: "Spanish GP - Madrid (Round 14)",
+    label: "Spanish GP (Round 14)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP14", label: "Spanish GP @ Madring", type: "GP", dateTimeText: "Sunday 9/13 @ 9:00 AM" }
+      { id: "GP14", label: "Spanish GP @ Madring Street Circuit", type: "GP", dateTimeText: "Sunday 9/13 @ 9:00 AM" }
     ]
   },
   {
@@ -508,59 +508,67 @@ const weekends = [
   },
   {
     id: "16",
-    label: "Singapore Sprint + GP (Round 16)",
-    pickLockText: "Two-stage lock: Sprint after Sprint Qualifying, GP after Qualifying",
+    label: "Bahrain Grand Prix (Round 16)",
+    pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "SP6", label: "Singapore Sprint @ Marina Bay", type: "SP", dateTimeText: "Saturday 10/10 @ 5:00 AM" },
-      { id: "GP16", label: "Singapore GP @ Marina Bay", type: "GP", dateTimeText: "Sunday 10/11 @ 8:00 AM" }
+      { id: "GP16", label: "Bahrain GP @ Sepang Circuit (Malaysia)", type: "GP", dateTimeText: "Sunday 10/4 @ 11:00 AM" }
     ]
   },
   {
     id: "17",
-    label: "United States GP (Round 17)",
-    pickLockText: "Lock GP pick after Qualifying",
+    label: "Singapore Sprint + GP (Round 17)",
+    pickLockText: "Two-stage lock: Sprint after Sprint Qualifying, GP after Qualifying",
     events: [
-      { id: "GP17", label: "United States GP @ COTA", type: "GP", dateTimeText: "Sunday 10/25 @ 4:00 PM" }
+      { id: "SP6", label: "Singapore Sprint @ Marina Bay Street Circuit", type: "SP", dateTimeText: "Saturday 10/10 @ 5:00 AM" },
+      { id: "GP17", label: "Singapore GP @ Marina Bay Street Circuit", type: "GP", dateTimeText: "Sunday 10/11 @ 8:00 AM" }
     ]
   },
   {
     id: "18",
-    label: "Mexico City GP (Round 18)",
+    label: "United States GP (Round 18)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP18", label: "Mexico City GP @ Autódromo Hermanos Rodríguez", type: "GP", dateTimeText: "Sunday 11/1 @ 3:00 PM" }
+      { id: "GP18", label: "United States GP @ Circuit of the Americas", type: "GP", dateTimeText: "Sunday 10/25 @ 4:00 PM" }
     ]
   },
   {
     id: "19",
-    label: "São Paulo GP (Round 19)",
+    label: "Mexico GP (Round 19)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP19", label: "São Paulo GP @ Interlagos", type: "GP", dateTimeText: "Sunday 11/8 @ 12:00 PM" }
+      { id: "GP19", label: "Mexico GP @ Autódromo Hermanos Rodríguez", type: "GP", dateTimeText: "Sunday 11/1 @ 3:00 PM" }
     ]
   },
   {
     id: "20",
-    label: "Las Vegas GP (Round 20)",
+    label: "Brazilian GP (Round 20)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP20", label: "Las Vegas GP @ Las Vegas Strip", type: "GP", dateTimeText: "Saturday 11/21 @ 11:00 PM" }
+      { id: "GP20", label: "Brazilian GP @ Interlagos", type: "GP", dateTimeText: "Sunday 11/8 @ 12:00 PM" }
     ]
   },
   {
     id: "21",
-    label: "Qatar GP (Round 21)",
+    label: "Las Vegas GP (Round 21)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP21", label: "Qatar GP @ Lusail Int’l Circuit", type: "GP", dateTimeText: "Sunday 11/29 @ 11:00 AM" }
+      { id: "GP21", label: "Las Vegas GP @ Las Vegas Street Circuit", type: "GP", dateTimeText: "Saturday 11/21 @ 11:00 PM" }
     ]
   },
   {
     id: "22",
-    label: "Abu Dhabi GP (Round 22)",
+    label: "Qatar GP (Round 22)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP22", label: "Abu Dhabi GP @ Yas Marina", type: "GP", dateTimeText: "Sunday 12/6 @ 8:00 AM" }
+      { id: "GP22", label: "Qatar GP @ Lusail Int’l Circuit", type: "GP", dateTimeText: "Sunday 11/29 @ 11:00 AM" }
+    ]
+  },
+  {
+    id: "23",
+    label: "Abu Dhabi GP (Round 23)",
+    pickLockText: "Lock GP pick after Qualifying",
+    events: [
+      { id: "GP23", label: "Abu Dhabi GP @ Yas Marina Circuit", type: "GP", dateTimeText: "Sunday 12/6 @ 8:00 AM" }
     ]
   }
 ];
@@ -569,7 +577,7 @@ const pointsGP = { 1:25, 2:18, 3:15, 4:12, 5:10, 6:8, 7:6, 8:4, 9:2, 10:1 };
 const pointsSP = { 1:8, 2:7, 3:6, 4:5, 5:4, 6:3, 7:2, 8:1 };
 
 /* =========================================================
-   STATE / STORAGE / SERVER SYNC (CLOUDFLARE ZERO TRUST)
+   STATE / STORAGE / SERVER SYNC
 ========================================================= */
 function buildAllEventsFromWeekends() {
   const map = new Map();
@@ -586,84 +594,77 @@ function defaultState() {
   for (const p of players) seasonPicks[p] = { driverId: "", teamName: "" };
 
   const weeklyPick = {};
-  const eventLocks = {};
+  const lock = {};
   for (const w of weekends) {
     weeklyPick[w.id] = {};
+    lock[w.id] = {};
     for (const p of players) {
       weeklyPick[w.id][p] = {};
       for (const e of w.events) weeklyPick[w.id][p][e.id] = "";
     }
-    for (const e of w.events) eventLocks[e.id] = false;
+    for (const e of w.events) lock[w.id][e.id] = false;
   }
 
   return {
     results,
     seasonPicks,
     weeklyPick,
-    eventLocks,
+    lock,
     seasonLock: false,
     ui: {
       view: "weekend",
-      selectedWeekendId: weekends[0].id
+      selectedWeekendId: weekends[0]?.id || ""
     }
   };
 }
 
-function hydrateState(raw) {
+function hydrateState(parsed) {
   const base = defaultState();
-  if (!raw || typeof raw !== "object") return base;
+  if (!parsed || typeof parsed !== "object") return base;
 
-  if (raw.results) {
-    for (const e of events) {
-      if (raw.results[e.id] && typeof raw.results[e.id] === "object") {
-        base.results[e.id] = { ...raw.results[e.id] };
-      }
-    }
+  for (const ev of events) {
+    base.results[ev.id] = { ...(parsed.results?.[ev.id] || {}) };
   }
-  if (raw.seasonPicks) {
+  for (const p of players) {
+    base.seasonPicks[p] = {
+      driverId: parsed.seasonPicks?.[p]?.driverId || "",
+      teamName: parsed.seasonPicks?.[p]?.teamName || ""
+    };
+  }
+  for (const w of weekends) {
+    for (const e2 of w.events) {
+      base.lock[w.id][e2.id] = !!parsed.lock?.[w.id]?.[e2.id];
+    }
     for (const p of players) {
-      if (raw.seasonPicks[p]) {
-        base.seasonPicks[p] = {
-          driverId: raw.seasonPicks[p].driverId || "",
-          teamName: raw.seasonPicks[p].teamName || ""
-        };
+      for (const e2 of w.events) {
+        base.weeklyPick[w.id][p][e2.id] = parsed.weeklyPick?.[w.id]?.[p]?.[e2.id] || "";
       }
     }
   }
-  if (raw.weeklyPick) {
-    for (const w of weekends) {
-      if (!raw.weeklyPick[w.id]) continue;
-      for (const p of players) {
-        if (!raw.weeklyPick[w.id][p]) continue;
-        for (const e of w.events) {
-          base.weeklyPick[w.id][p][e.id] = raw.weeklyPick[w.id][p][e.id] || "";
-        }
-      }
-    }
-  }
-  if (raw.eventLocks) {
-    for (const e of events) {
-      base.eventLocks[e.id] = !!raw.eventLocks[e.id];
-    }
-  }
-  base.seasonLock = !!raw.seasonLock;
-  if (raw.ui) {
-    base.ui.view = raw.ui.view || "weekend";
-    base.ui.selectedWeekendId = raw.ui.selectedWeekendId || weekends[0].id;
-  }
+  base.seasonLock = !!parsed.seasonLock;
+  base.ui.view = parsed.ui?.view || base.ui.view;
+  base.ui.selectedWeekendId = parsed.ui?.selectedWeekendId || base.ui.selectedWeekendId;
   return base;
 }
 
 let state = defaultState();
+let saveDebounceTimer = null;
+let saveTimer = null;
 
-function setSyncStatus(text, kind = "ok") {
-  const el = document.getElementById("syncStatus");
+function setSaveStatus(text, kind = "warn") {
+  const el = document.getElementById("saveStatus");
   if (!el) return;
+  if (!text) {
+    el.textContent = "";
+    el.style.display = "none";
+    return;
+  }
+  el.style.display = "inline-flex";
   el.textContent = text;
   el.className = `pill ${kind}`;
 }
 
-function loadLocalCache() {
+function loadStateFromLocalCache() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return hydrateState(JSON.parse(raw));
@@ -671,7 +672,7 @@ function loadLocalCache() {
   return defaultState();
 }
 
-function saveLocalCache() {
+function cacheLocally() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {}
@@ -690,7 +691,6 @@ async function loadStateFromServer() {
   return hydrateState(data);
 }
 
-let pushTimer = null;
 async function pushStateToServer() {
   const res = await fetch(`${API_BASE}/state`, {
     method: "POST",
@@ -701,45 +701,57 @@ async function pushStateToServer() {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
-function saveState(syncRemote = true) {
-  saveLocalCache();
-  if (!syncRemote) return;
-  setSyncStatus("Saving...", "warn");
-  clearTimeout(pushTimer);
-  pushTimer = setTimeout(async () => {
+function saveState() {
+  cacheLocally();
+  setSaveStatus("Saving…", "warn");
+  clearTimeout(saveDebounceTimer);
+  saveDebounceTimer = setTimeout(async () => {
     try {
       await pushStateToServer();
-      setSyncStatus("Saved", "ok");
-    } catch (err) {
-      console.error("Server save failed:", err);
-      setSyncStatus("Offline (local cache)", "danger");
+      setSaveStatus("Saved", "ok");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => setSaveStatus("Synced", "ok"), 1200);
+    } catch (e) {
+      setSaveStatus("Offline (saved locally)", "danger");
     }
-  }, 250);
+  }, 350);
 }
 
 /* =========================================================
    HELPERS & SCORING
 ========================================================= */
+function pointsFor(type, place) {
+  const p = Number(place);
+  if (!p || p < 1) return 0;
+  const table = type === "SP" ? pointsSP : pointsGP;
+  return table[p] || 0;
+}
+
 function colorForTeam(team) {
-  const cid = constructorIdByTeam[team];
-  return teamColors[cid] || { bg: "#334155", fg: "#ffffff" };
+  const constructorId = constructorIdByTeam[team] || team;
+  return teamColors[constructorId] || null;
 }
 
 function teamStyle(team) {
   const c = colorForTeam(team);
+  if (!c) return "";
   return `background:${c.bg}; color:${c.fg}; font-weight:700;`;
+}
+
+function findDriver(id) {
+  return driverMap[id] || null;
+}
+
+function driverChip(driverId) {
+  const d = findDriver(driverId);
+  if (!d) return `<span class="pill">(none)</span>`;
+  const c = teamColors[d.constructorId] || { bg: "#f2f2f2", fg: "#111" };
+  return `<span class="chip" style="background:${c.bg}; color:${c.fg};"><span class="chip-dot"></span>${d.displayName}</span>`;
 }
 
 function teamChip(team) {
   const c = colorForTeam(team) || { bg: "#f2f2f2", fg: "#111" };
   return `<span class="chip" style="background:${c.bg}; color:${c.fg};"><span class="chip-dot"></span>${team}</span>`;
-}
-
-function driverChip(driverId) {
-  const d = driverById[driverId];
-  if (!d) return `<span class="pill">${driverId}</span>`;
-  const c = teamColors[d.constructorId] || { bg: "#334155", fg: "#ffffff" };
-  return `<span class="chip" style="background:${c.bg}; color:${c.fg};"><span class="chip-dot"></span>${d.displayName}</span>`;
 }
 
 function driverOptionsHTML(selectedId, includeBlank = true) {
@@ -761,61 +773,58 @@ function teamOptionsHTML(selectedTeam, includeBlank = true) {
   return (includeBlank ? `<option value="" ${!selectedTeam ? "selected" : ""}>(select)</option>` : "") + opts;
 }
 
-function pointsForEventDriver(event, driverId) {
-  if (!driverId) return 0;
-  const place = Number(state.results?.[event.id]?.[driverId]);
-  if (!place || place < 1) return 0;
-  const table = event.type === "SP" ? pointsSP : pointsGP;
-  return table[place] || 0;
-}
-
 function computeDriverTotals() {
   const totals = {};
   for (const d of drivers) totals[d.driverId] = 0;
   for (const e of events) {
-    const table = e.type === "SP" ? pointsSP : pointsGP;
     const res = state.results[e.id] || {};
     for (const [driverId, placeRaw] of Object.entries(res)) {
-      const place = Number(placeRaw);
-      if (place >= 1 && table[place]) {
-        totals[driverId] = (totals[driverId] || 0) + table[place];
-      }
+      const pts = pointsFor(e.type, placeRaw);
+      if (pts > 0) totals[driverId] = (totals[driverId] || 0) + pts;
     }
   }
   return totals;
 }
 
 function computeTeamTotals(driverTotals) {
-  const totals = {};
-  for (const t of teams) totals[t] = 0;
+  const teamTotals = {};
+  for (const t of teams) teamTotals[t] = 0;
   for (const d of drivers) {
-    totals[d.team] = (totals[d.team] || 0) + (driverTotals[d.driverId] || 0);
+    teamTotals[d.team] = (teamTotals[d.team] || 0) + (driverTotals[d.driverId] || 0);
   }
-  return totals;
+  return teamTotals;
 }
 
-function computeSeasonPickTotal(player, driverTotals, teamTotals) {
-  const sp = state.seasonPicks[player] || {};
+function computeWeekendPlayerPoints(weekend, player) {
+  let sum = 0;
+  for (const e of weekend.events) {
+    const pickDriverId = state.weeklyPick?.[weekend.id]?.[player]?.[e.id] || "";
+    if (!pickDriverId) continue;
+    const place = Number((state.results[e.id] || {})[pickDriverId] || 0);
+    sum += pointsFor(e.type, place);
+  }
+  return sum;
+}
+
+function computeSeasonTiePoints(player, driverTotals, teamTotals) {
+  const sp = state.seasonPicks?.[player] || {};
   const dPts = sp.driverId ? (driverTotals[sp.driverId] || 0) : 0;
   const tPts = sp.teamName ? (teamTotals[sp.teamName] || 0) : 0;
   return dPts + tPts;
 }
 
-function evaluateWeekend(weekend) {
+function evaluateWeekendWinner(weekend) {
   const driverTotals = computeDriverTotals();
   const teamTotals = computeTeamTotals(driverTotals);
 
   const scores = players.map(p => {
-    let pts = 0;
-    const eventBreakdown = [];
+    const picks = {};
     for (const e of weekend.events) {
-      const picked = state.weeklyPick?.[weekend.id]?.[p]?.[e.id] || "";
-      const ePts = pointsForEventDriver(e, picked);
-      pts += ePts;
-      eventBreakdown.push({ event: e, driverId: picked, pts: ePts });
+      picks[e.id] = state.weeklyPick?.[weekend.id]?.[p]?.[e.id] || "";
     }
-    const seasonTiebreak = computeSeasonPickTotal(p, driverTotals, teamTotals);
-    return { player: p, pts, seasonTiebreak, eventBreakdown };
+    const weekendPts = computeWeekendPlayerPoints(weekend, p);
+    const seasonTiePts = computeSeasonTiePoints(p, driverTotals, teamTotals);
+    return { player: p, picks, weekendPts, seasonTiePts };
   });
 
   const hasAnyResults = weekend.events.some(e => Object.keys(state.results[e.id] || {}).length > 0);
@@ -823,18 +832,17 @@ function evaluateWeekend(weekend) {
     return { scores, status: "pending", winnerLabel: "Results not entered yet." };
   }
 
-  const maxPts = Math.max(...scores.map(s => s.pts));
+  const maxPts = Math.max(...scores.map(s => s.weekendPts));
   if (maxPts > 0) {
-    const top = scores.filter(s => s.pts === maxPts);
+    const top = scores.filter(s => s.weekendPts === maxPts);
     if (top.length === 1) {
       return { scores, status: "decided", winnerLabel: `${top[0].player} wins the week (${maxPts} pts)!` };
     }
     return { scores, status: "tie", winnerLabel: `Tie at ${maxPts} pts (${top.map(t => t.player).join(" & ")})!` };
   }
 
-  // All zero -> tiebreak via season picks
-  const maxTb = Math.max(...scores.map(s => s.seasonTiebreak));
-  const tbTop = scores.filter(s => s.seasonTiebreak === maxTb);
+  const maxTb = Math.max(...scores.map(s => s.seasonTiePts));
+  const tbTop = scores.filter(s => s.seasonTiePts === maxTb);
   if (tbTop.length === 1 && maxTb > 0) {
     return {
       scores,
@@ -849,29 +857,20 @@ function getSelectedWeekend() {
   return weekends.find(w => w.id === state.ui.selectedWeekendId) || weekends[0];
 }
 
-function setView(view) {
-  state.ui.view = view;
-  saveState(false);
-  render();
-}
-
 function setSelectedWeekend(id) {
   state.ui.selectedWeekendId = id;
-  saveState(false);
+  cacheLocally();
   render();
 }
 
-function selectWeekendByIndex(idx) {
-  if (idx < 0 || idx >= weekends.length) return;
-  setSelectedWeekend(weekends[idx].id);
+function goPrevWeekend() {
+  const idx = weekends.findIndex(w => w.id === state.ui.selectedWeekendId);
+  if (idx > 0) setSelectedWeekend(weekends[idx - 1].id);
 }
 
-function weekendHasOpenPicks(w) {
-  return w.events.some(e => !state.eventLocks[e.id]);
-}
-
-function weekendHasOpenResults(w) {
-  return w.events.some(e => Object.keys(state.results[e.id] || {}).length === 0);
+function goNextWeekend() {
+  const idx = weekends.findIndex(w => w.id === state.ui.selectedWeekendId);
+  if (idx >= 0 && idx < weekends.length - 1) setSelectedWeekend(weekends[idx + 1].id);
 }
 
 function findNextWeekend(startIdx, predicate) {
@@ -881,6 +880,14 @@ function findNextWeekend(startIdx, predicate) {
   return -1;
 }
 
+function weekendHasOpenPicks(w) {
+  return w.events.some(e => !state.lock?.[w.id]?.[e.id]);
+}
+
+function weekendHasOpenResults(w) {
+  return w.events.some(e => Object.keys(state.results[e.id] || {}).length === 0);
+}
+
 /* =========================================================
    JOLPICA API FETCH
 ========================================================= */
@@ -888,72 +895,107 @@ function jolpicaRoundForWeekend(weekend) {
   return weekend.id;
 }
 
-function normalizeJolpicaDriverId(rawId) {
-  if (!rawId) return "";
-  const lower = String(rawId).toLowerCase();
-  if (driverById[lower]) return lower;
-  if (jolpica_DRIVER_ID_ALIASES[lower]) return jolpica_DRIVER_ID_ALIASES[lower];
-  return lower;
+function jolpicaUrlForEvent(weekend, event) {
+  const round = jolpicaRoundForWeekend(weekend);
+  const endpoint = event.type === "SP" ? "sprint" : "results";
+  return `${jolpica_BASE}/${jolpica_SEASON}/${round}/${endpoint}.json`;
 }
 
-async function fetchJolpicaForWeekend(weekend, silent = false) {
-  const round = jolpicaRoundForWeekend(weekend);
-  let updatedCount = 0;
+function localDriverIdFromjolpica(jolpicaDriverId) {
+  if (!jolpicaDriverId) return "";
+  const normalized = String(jolpicaDriverId).toLowerCase();
+  if (driverMap[normalized]) return normalized;
+  return jolpica_DRIVER_ID_ALIASES[normalized] || "";
+}
 
-  for (const ev of weekend.events) {
-    const endpoint = ev.type === "SP"
-      ? `${JOLPICA_BASE}/${jolpica_SEASON}/${round}/sprint.json`
-      : `${JOLPICA_BASE}/${jolpica_SEASON}/${round}/results.json`;
+function extractjolpicaClassifications(data, eventType) {
+  const races = data?.MRData?.RaceTable?.Races || [];
+  const race = races[0];
+  if (!race) return [];
+  return eventType === "SP" ? (race.SprintResults || []) : (race.Results || []);
+}
 
-    const res = await fetch(endpoint);
-    if (!res.ok) continue;
-    const json = await res.json();
-    const raceObj = json?.MRData?.RaceTable?.Races?.[0];
-    const list = ev.type === "SP" ? raceObj?.SprintResults : raceObj?.Results;
-    if (!Array.isArray(list) || list.length === 0) continue;
+async function fetchjolpicaResultsForEvent(weekend, event) {
+  const url = jolpicaUrlForEvent(weekend, event);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${event.label}: Jolpica returned ${res.status}`);
+  const data = await res.json();
+  const classifications = extractjolpicaClassifications(data, event.type);
+  if (!classifications.length) {
+    throw new Error(`${event.label}: no ${event.type === "SP" ? "sprint" : "race"} results found`);
+  }
 
-    const nextMap = {};
-    for (const item of list) {
-      const pos = Number(item.position);
-      const did = normalizeJolpicaDriverId(item.Driver?.driverId);
-      if (pos >= 1 && driverById[did]) {
-        nextMap[did] = pos;
-      }
-    }
-    if (Object.keys(nextMap).length > 0) {
-      state.results[ev.id] = nextMap;
-      updatedCount++;
+  const nextMap = {};
+  const imported = [];
+  const unmatched = [];
+
+  for (const item of classifications) {
+    const pos = Number(item.position);
+    const rawId = item.Driver?.driverId || "";
+    const localId = localDriverIdFromjolpica(rawId);
+    if (pos >= 1 && localId) {
+      nextMap[localId] = pos;
+      imported.push(localId);
+    } else if (rawId) {
+      unmatched.push(rawId);
     }
   }
 
-  if (updatedCount > 0) {
-    saveState(true);
-    render();
-  } else if (!silent) {
-    alert(`No Jolpica results available yet for ${weekend.label} (${jolpica_SEASON} Round ${round}).`);
+  if (Object.keys(nextMap).length > 0) {
+    state.results[event.id] = nextMap;
   }
-  return updatedCount;
+  return { imported, unmatched };
 }
 
 async function fetchjolpicaResultsForSelectedWeekend() {
   const weekend = getSelectedWeekend();
-  try {
-    await fetchJolpicaForWeekend(weekend, false);
-  } catch (err) {
-    alert("Failed to fetch from Jolpica: " + err.message);
+  setSaveStatus("Fetching Jolpica…", "warn");
+  const summaries = [];
+  const errors = [];
+
+  for (const event of weekend.events) {
+    try {
+      summaries.push(await fetchjolpicaResultsForEvent(weekend, event));
+    } catch (err) {
+      errors.push(err.message || String(err));
+    }
   }
+
+  saveState();
+  render();
+
+  const importedCount = summaries.reduce((sum, item) => sum + item.imported.length, 0);
+  const unmatched = summaries.flatMap(item => item.unmatched);
+  const lines = [`Imported ${importedCount} result entries from Jolpica.`];
+  if (unmatched.length) lines.push(`Unmatched Jolpica driver IDs: ${[...new Set(unmatched)].join(", ")}`);
+  if (errors.length) lines.push(errors.join("\n"));
+  alert(lines.join("\n"));
 }
 
-async function fetchAllAvailableJolpicaResults() {
-  let totalUpdated = 0;
-  for (const w of weekends) {
-    try {
-      totalUpdated += await fetchJolpicaForWeekend(w, true);
-    } catch (e) {}
+async function fetchjolpicaResultsForAllWeekends() {
+  setSaveStatus("Fetching Jolpica…", "warn");
+  const summaries = [];
+  const errors = [];
+
+  for (const weekend of weekends) {
+    for (const event of weekend.events) {
+      try {
+        summaries.push(await fetchjolpicaResultsForEvent(weekend, event));
+      } catch (err) {
+        errors.push(err.message || String(err));
+      }
+    }
   }
-  if (totalUpdated === 0) {
-    alert(`No ${jolpica_SEASON} results available from Jolpica yet.`);
-  }
+
+  saveState();
+  render();
+
+  const importedCount = summaries.reduce((sum, item) => sum + item.imported.length, 0);
+  const unmatched = summaries.flatMap(item => item.unmatched);
+  const lines = [`Imported ${importedCount} result entries from Jolpica.`];
+  if (unmatched.length) lines.push(`Unmatched Jolpica driver IDs: ${[...new Set(unmatched)].join(", ")}`);
+  if (errors.length) lines.push(`Skipped ${errors.length} event(s) with no available Jolpica data yet.`);
+  alert(lines.join("\n"));
 }
 
 /* =========================================================
@@ -962,19 +1004,20 @@ async function fetchAllAvailableJolpicaResults() {
 function viewWeekend() {
   const weekend = getSelectedWeekend();
   const idx = weekends.findIndex(w => w.id === weekend.id);
-  const evalResult = evaluateWeekend(weekend);
+  const winner = evaluateWeekendWinner(weekend);
+  const fullyLocked = weekend.events.every(e => !!state.lock?.[weekend.id]?.[e.id]);
 
   const lockButtons = weekend.events.map(e => {
-    const locked = !!state.eventLocks[e.id];
+    const locked = !!state.lock?.[weekend.id]?.[e.id];
     return `
-      <button class="btn ${locked ? "" : "primary"}" data-toggle-event-lock="${e.id}">
+      <button class="btn ${locked ? "" : "primary"}" data-toggle-lock-event="${e.id}">
         ${locked ? `Unlock ${e.type}` : `Lock ${e.type}`}
       </button>
     `;
   }).join("");
 
   const eventBadges = weekend.events.map(e => {
-    const locked = !!state.eventLocks[e.id];
+    const locked = !!state.lock?.[weekend.id]?.[e.id];
     return `
       <span class="pill ${locked ? "danger" : "ok"}">
         <strong>${e.type}</strong>: ${e.label}
@@ -983,21 +1026,16 @@ function viewWeekend() {
     `;
   }).join("");
 
-  const winnerText = `
-    <div class="pill ${evalResult.status === "pending" ? "warn" : "ok"}" style="font-size:13px;">
-      <strong>Result:</strong> ${evalResult.winnerLabel}
-    </div>
-  `;
-
-  const pickRows = evalResult.scores.map(s => {
+  const pickRows = winner.scores.map(s => {
     const pickCells = weekend.events.map(e => {
-      const locked = !!state.eventLocks[e.id];
+      const locked = !!state.lock?.[weekend.id]?.[e.id];
       const currentPick = state.weeklyPick?.[weekend.id]?.[s.player]?.[e.id] || "";
-      const pts = pointsForEventDriver(e, currentPick);
+      const place = Number((state.results[e.id] || {})[currentPick] || 0);
+      const pts = pointsFor(e.type, place);
       return `
         <div style="margin-bottom:6px;">
           <span class="small muted">${e.type}:</span>
-          <select data-week-pick="${weekend.id}" data-player="${s.player}" data-event="${e.id}" ${locked ? "disabled" : ""}>
+          <select data-weekend="${weekend.id}" data-player="${s.player}" data-event="${e.id}" ${locked ? "disabled" : ""}>
             ${driverOptionsHTML(currentPick, true)}
           </select>
           ${currentPick ? `<span style="margin-left:6px;">${driverChip(currentPick)}</span>` : ""}
@@ -1010,19 +1048,27 @@ function viewWeekend() {
       <tr>
         <td style="min-width:110px;"><strong>${s.player}</strong></td>
         <td>${pickCells}</td>
-        <td class="right" style="min-width:110px;"><strong>${s.pts}</strong></td>
+        <td class="right" style="min-width:110px;"><strong>${s.weekendPts}</strong></td>
       </tr>
     `;
   }).join("");
 
-  const scoreDetails = evalResult.scores.map(s => {
-    const desc = s.eventBreakdown.map(b => `${b.event.type}: ${b.driverId ? driverById[b.driverId]?.displayName : "none"} (${b.pts})`).join(" | ");
+  const scoreDetails = winner.scores.map(s => {
+    const picksHTML = weekend.events.map(e => {
+      const id = s.picks?.[e.id] || "";
+      return `
+        <div class="small" style="margin:4px 0;">
+          <strong>${e.type}</strong>: ${id ? driverChip(id) : `<span class="pill">(none)</span>`}
+        </div>
+      `;
+    }).join("");
+
     return `
       <tr>
         <td><strong>${s.player}</strong></td>
-        <td class="small">${desc}</td>
-        <td class="right mono">${s.pts}</td>
-        <td class="right mono">${s.seasonTiebreak}</td>
+        <td>${picksHTML}</td>
+        <td class="right mono">${s.weekendPts}</td>
+        <td class="right mono">${s.seasonTiePts}</td>
       </tr>
     `;
   }).join("");
@@ -1032,9 +1078,10 @@ function viewWeekend() {
       <div class="card">
         <div class="row">
           <div class="grow">
-            <strong>Weekly Picks</strong>
-            <div class="small">Pick one driver per session (Sprint and/or Grand Prix).</div>
+            <strong>Race Weekend</strong>
+            <div class="small">Separate picks per event (Sprint + GP), combined into one weekend total.</div>
           </div>
+          <span class="pill ${fullyLocked ? "danger" : "ok"}">${fullyLocked ? "All Picks Locked" : "Picks Open"}</span>
         </div>
 
         <div class="divider"></div>
@@ -1066,7 +1113,9 @@ function viewWeekend() {
 
         <div class="divider"></div>
 
-        ${winnerText}
+        <div class="pill ${winner.status === "pending" ? "warn" : "ok"}" style="font-size:13px;">
+          <strong>Result:</strong> ${winner.winnerLabel}
+        </div>
 
         <div class="divider"></div>
 
@@ -1101,16 +1150,6 @@ function viewWeekend() {
           </table>
         </details>
       </div>
-
-      <div class="card">
-        <strong>Workflow</strong>
-        <ol class="small" style="margin:8px 0 0 18px;">
-          <li>Commissioner enters finishing <em>place</em> in <strong>Commissioner Results</strong>.</li>
-          <li>Family picks drivers here (Sprint + GP if applicable).</li>
-          <li>Lock Sprint pick after Sprint Qualifying, lock GP pick after Qualifying.</li>
-          <li>Winner decides next week’s meal.</li>
-        </ol>
-      </div>
     </div>
   `;
 }
@@ -1121,7 +1160,7 @@ function viewSeason() {
   const locked = !!state.seasonLock;
 
   const rows = players.map(p => {
-    const sp = state.seasonPicks[p];
+    const sp = state.seasonPicks[p] || { driverId: "", teamName: "" };
     const dPts = sp.driverId ? (driverTotals[sp.driverId] || 0) : 0;
     const tPts = sp.teamName ? (teamTotals[sp.teamName] || 0) : 0;
     const total = dPts + tPts;
@@ -1134,7 +1173,7 @@ function viewSeason() {
             ${driverOptionsHTML(sp.driverId, true)}
           </select>
           <div class="small" style="margin-top:6px;">
-            ${sp.driverId ? driverChip(sp.driverId) : `<span class="pill">(no pick)</span>`}
+            ${sp.driverId ? driverChip(sp.driverId) : `<span class="pill">(none)</span>`}
             <span class="muted" style="margin-left:8px;">pts so far: <span class="mono">${dPts}</span></span>
           </div>
         </td>
@@ -1143,7 +1182,7 @@ function viewSeason() {
             ${teamOptionsHTML(sp.teamName, true)}
           </select>
           <div class="small" style="margin-top:6px;">
-            ${sp.teamName ? teamChip(sp.teamName) : `<span class="pill">(no pick)</span>`}
+            ${sp.teamName ? teamChip(sp.teamName) : `<span class="pill">(none)</span>`}
             <span class="muted" style="margin-left:8px;">pts so far: <span class="mono">${tPts}</span></span>
           </div>
         </td>
@@ -1158,7 +1197,7 @@ function viewSeason() {
         <div class="row">
           <div class="grow">
             <strong>Season Picks</strong>
-            <div class="small">Locks before Race 1. Used for the “all zero weekly tie” tiebreak (Driver + Constructor points so far).</div>
+            <div class="small">Used for the “all zero weekly tie” tiebreak (Driver + Constructor points so far).</div>
           </div>
 
           <span class="pill ${locked ? "danger" : "ok"}">${locked ? "Season Picks Locked" : "Season Picks Open"}</span>
@@ -1245,18 +1284,18 @@ function viewWeeklyWinners() {
   for (const p of players) tally[p] = 0;
 
   const rows = weekends.map(w => {
-    const res = evaluateWeekend(w);
-    const p1 = res.scores[0];
-    const p2 = res.scores[1];
+    const res = evaluateWeekendWinner(w);
     if (res.status === "decided" || res.status === "tiebreak") {
-      const winScore = res.scores.slice().sort((a, b) => (b.pts - a.pts) || (b.seasonTiebreak - a.seasonTiebreak))[0];
+      const winScore = res.scores.slice().sort((a, b) => (b.weekendPts - a.weekendPts) || (b.seasonTiePts - a.seasonTiePts))[0];
       if (winScore) tally[winScore.player] = (tally[winScore.player] || 0) + 1;
     }
     return `
       <tr>
         <td><strong>${w.label}</strong></td>
-        <td class="right mono">${p1 ? p1.pts : 0}</td>
-        <td class="right mono">${p2 ? p2.pts : 0}</td>
+        ${players.map(p => {
+          const found = res.scores.find(s => s.player === p);
+          return `<td class="right mono">${found ? found.weekendPts : 0}</td>`;
+        }).join("")}
         <td>${res.winnerLabel}</td>
       </tr>
     `;
@@ -1278,8 +1317,7 @@ function viewWeeklyWinners() {
             <thead>
               <tr>
                 <th>Weekend</th>
-                <th class="right">${players[0]}</th>
-                <th class="right">${players[1]}</th>
+                ${players.map(p => `<th class="right">${p}</th>`).join("")}
                 <th>Outcome</th>
               </tr>
             </thead>
@@ -1306,7 +1344,7 @@ function viewResults() {
 
     const rows = sortedDrivers.map(d => {
       const val = resMap[d.driverId] || "";
-      const pts = val ? pointsForEventDriver(ev, d.driverId) : 0;
+      const pts = val ? pointsFor(ev.type, val) : 0;
       return `
         <tr>
           <td>${driverChip(d.driverId)}</td>
@@ -1417,25 +1455,21 @@ function render() {
   else if (view === "results") el.innerHTML = viewResults();
   else el.innerHTML = viewWeekend();
 
-  // Weekend selector & nav
+  wireViewHandlers();
+}
+
+function wireViewHandlers() {
   const weekendSelect = document.getElementById("weekendSelect");
   if (weekendSelect) {
     weekendSelect.addEventListener("change", e => setSelectedWeekend(e.target.value));
   }
+
   const btnPrevWeekend = document.getElementById("btnPrevWeekend");
-  if (btnPrevWeekend) {
-    btnPrevWeekend.addEventListener("click", () => {
-      const idx = Math.max(0, weekends.findIndex(w => w.id === state.ui.selectedWeekendId));
-      selectWeekendByIndex(idx - 1);
-    });
-  }
+  if (btnPrevWeekend) btnPrevWeekend.addEventListener("click", goPrevWeekend);
+
   const btnNextWeekend = document.getElementById("btnNextWeekend");
-  if (btnNextWeekend) {
-    btnNextWeekend.addEventListener("click", () => {
-      const idx = Math.max(0, weekends.findIndex(w => w.id === state.ui.selectedWeekendId));
-      selectWeekendByIndex(idx + 1);
-    });
-  }
+  if (btnNextWeekend) btnNextWeekend.addEventListener("click", goNextWeekend);
+
   const btnNextOpenWeekend = document.getElementById("btnNextOpenWeekend");
   if (btnNextOpenWeekend) {
     btnNextOpenWeekend.addEventListener("click", () => {
@@ -1445,37 +1479,43 @@ function render() {
         alert("No later weekends with open picks found.");
         return;
       }
-      selectWeekendByIndex(nextIdx);
+      setSelectedWeekend(weekends[nextIdx].id);
     });
   }
 
-  // Event locks
-  document.querySelectorAll("[data-toggle-event-lock]").forEach(btn => {
+  document.querySelectorAll("[data-toggle-lock-event]").forEach(btn => {
     btn.addEventListener("click", () => {
-      const evId = btn.dataset.toggleEventLock;
-      state.eventLocks[evId] = !state.eventLocks[evId];
-      saveState(true);
+      const wId = getSelectedWeekend().id;
+      const evId = btn.dataset.toggleLockEvent;
+      if (!state.lock[wId]) state.lock[wId] = {};
+      state.lock[wId][evId] = !state.lock[wId][evId];
+      saveState();
       render();
     });
   });
 
-  // Weekly picks
-  document.querySelectorAll("[data-week-pick]").forEach(sel => {
-    sel.addEventListener("change", () => {
-      const { weekPick, player, event } = sel.dataset;
-      state.weeklyPick[weekPick][player][event] = sel.value;
-      saveState(true);
+  document.querySelectorAll("select[data-weekend][data-player][data-event]").forEach(sel => {
+    sel.addEventListener("change", e => {
+      const wId = e.target.dataset.weekend;
+      const player = e.target.dataset.player;
+      const eventId = e.target.dataset.event;
+      if (!state.weeklyPick[wId]) state.weeklyPick[wId] = {};
+      if (!state.weeklyPick[wId][player]) state.weeklyPick[wId][player] = {};
+      state.weeklyPick[wId][player][eventId] = e.target.value;
+      saveState();
       render();
     });
   });
 
-  // Season picks & lock
-  document.querySelectorAll("[data-season]").forEach(sel => {
-    sel.addEventListener("change", () => {
-      const { season, player } = sel.dataset;
-      if (season === "driver") state.seasonPicks[player].driverId = sel.value;
-      if (season === "team") state.seasonPicks[player].teamName = sel.value;
-      saveState(true);
+  document.querySelectorAll("select[data-season]").forEach(sel => {
+    sel.addEventListener("change", e => {
+      if (state.seasonLock) return;
+      const kind = e.target.dataset.season;
+      const player = e.target.dataset.player;
+      if (!state.seasonPicks[player]) state.seasonPicks[player] = { driverId: "", teamName: "" };
+      if (kind === "driver") state.seasonPicks[player].driverId = e.target.value;
+      if (kind === "team") state.seasonPicks[player].teamName = e.target.value;
+      saveState();
       render();
     });
   });
@@ -1484,12 +1524,11 @@ function render() {
   if (toggleSeasonLock) {
     toggleSeasonLock.addEventListener("click", () => {
       state.seasonLock = !state.seasonLock;
-      saveState(true);
+      saveState();
       render();
     });
   }
 
-  // Jolpica results import
   const resultsFetchjolpica = document.getElementById("resultsFetchjolpica");
   if (resultsFetchjolpica) {
     resultsFetchjolpica.addEventListener("click", async () => {
@@ -1507,14 +1546,13 @@ function render() {
     resultsFetchAlljolpica.addEventListener("click", async () => {
       resultsFetchAlljolpica.disabled = true;
       try {
-        await fetchAllAvailableJolpicaResults();
+        await fetchjolpicaResultsForAllWeekends();
       } finally {
         resultsFetchAlljolpica.disabled = false;
       }
     });
   }
 
-  // Manual results inputs & clear
   document.querySelectorAll("[data-res-event]").forEach(inp => {
     inp.addEventListener("change", () => {
       const { resEvent, resDriver } = inp.dataset;
@@ -1525,7 +1563,7 @@ function render() {
       } else {
         delete state.results[resEvent][resDriver];
       }
-      saveState(true);
+      saveState();
       render();
     });
   });
@@ -1534,32 +1572,21 @@ function render() {
     btn.addEventListener("click", () => {
       const evId = btn.dataset.clearEvent;
       state.results[evId] = {};
-      saveState(true);
+      saveState();
       render();
     });
   });
 
-  // Results weekend select + navigation
   const resultsWeekendSelect = document.getElementById("resultsWeekendSelect");
   if (resultsWeekendSelect) {
     resultsWeekendSelect.addEventListener("change", e => setSelectedWeekend(e.target.value));
   }
 
   const resultsPrev = document.getElementById("resultsPrev");
-  if (resultsPrev) {
-    resultsPrev.addEventListener("click", () => {
-      const idx = Math.max(0, weekends.findIndex(w => w.id === state.ui.selectedWeekendId));
-      selectWeekendByIndex(idx - 1);
-    });
-  }
+  if (resultsPrev) resultsPrev.addEventListener("click", goPrevWeekend);
 
   const resultsNext = document.getElementById("resultsNext");
-  if (resultsNext) {
-    resultsNext.addEventListener("click", () => {
-      const idx = Math.max(0, weekends.findIndex(w => w.id === state.ui.selectedWeekendId));
-      selectWeekendByIndex(idx + 1);
-    });
-  }
+  if (resultsNext) resultsNext.addEventListener("click", goNextWeekend);
 
   const resultsNextOpen = document.getElementById("resultsNextOpen");
   if (resultsNextOpen) {
@@ -1570,26 +1597,33 @@ function render() {
         alert("No later weekends with open results found.");
         return;
       }
-      selectWeekendByIndex(nextIdx);
+      setSelectedWeekend(weekends[nextIdx].id);
     });
   }
 }
 
-document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.view)));
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.ui.view = btn.dataset.view;
+    cacheLocally();
+    render();
+  });
+});
 
 /* =========================================================
    RELOAD / EXPORT / IMPORT
 ========================================================= */
 document.getElementById("btnReloadServer").addEventListener("click", async () => {
-  setSyncStatus("Reloading...", "warn");
+  setSaveStatus("Reloading…", "warn");
   try {
     state = await loadStateFromServer();
-    saveLocalCache();
-    setSyncStatus("Synced", "ok");
+    cacheLocally();
+    setSaveStatus("Loaded", "ok");
+    setTimeout(() => setSaveStatus("Synced", "ok"), 1200);
     render();
   } catch (err) {
     console.error("Reload failed:", err);
-    setSyncStatus("Offline (local cache)", "danger");
+    setSaveStatus("Offline (saved locally)", "danger");
   }
 });
 
@@ -1609,10 +1643,11 @@ document.getElementById("fileImport").addEventListener("change", async e => {
   try {
     const text = await file.text();
     state = hydrateState(JSON.parse(text));
-    saveState(true);
+    saveState();
     render();
-  } catch (err) {
-    alert("Invalid JSON file: " + err.message);
+    alert("Imported!");
+  } catch {
+    alert("Import failed. Make sure it's a valid JSON export from this app.");
   } finally {
     e.target.value = "";
   }
@@ -1622,17 +1657,17 @@ document.getElementById("fileImport").addEventListener("change", async e => {
    INIT
 ========================================================= */
 async function initApp() {
-  state = loadLocalCache();
-  render();
+  setSaveStatus("Loading…", "warn");
   try {
     state = await loadStateFromServer();
-    saveLocalCache();
-    setSyncStatus("Synced", "ok");
-    render();
-  } catch (err) {
-    console.warn("Using local cache; server load failed:", err);
-    setSyncStatus("Offline (local cache)", "danger");
+    cacheLocally();
+    setSaveStatus("Loaded", "ok");
+    setTimeout(() => setSaveStatus("Synced", "ok"), 1200);
+  } catch (e) {
+    state = loadStateFromLocalCache();
+    setSaveStatus("Offline (saved locally)", "danger");
   }
+  render();
 }
 
 initApp();
