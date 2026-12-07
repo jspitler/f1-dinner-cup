@@ -1,383 +1,385 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>F1 Dinner Cup</title>
-    <!-- Standard favicon links for multiple formats -->
-    <link rel="icon" href="./assets/icons/f1dc.png" type="image/png">
-	<link rel="icon" href="./assets/icons/f1dc.ico" type="image/x-icon">
-    <!-- Icon for Apple devices' home screen -->
-    <link rel="apple-touch-icon" href="./assets/icons/f1dc.png">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>F1 Dinner Cup</title>
+<style>
+/* =========================================
+   F1 DARK THEME
+========================================= */
 
-	<style>
-	/* =========================================
-	   F1 DARK THEME
-	========================================= */
+:root{
+  --bg-main:#0b0f14;
+  --bg-elev:#111722;
+  --bg-card:rgba(20,26,36,.85);
 
-	:root{
-	  --bg-main:#0b0f14;
-	  --bg-elev:#111722;
-	  --bg-card:rgba(20,26,36,.85);
+  --text:#f1f5f9;
+  --muted:#9aa4b2;
 
-	  --text:#f1f5f9;
-	  --muted:#9aa4b2;
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.18);
 
-	  --border:rgba(255,255,255,.08);
-	  --border-strong:rgba(255,255,255,.18);
+  --accent:#e10600; /* F1 Red */
+  --accent-soft:rgba(225,6,0,.18);
 
-	  --accent:#e10600; /* F1 Red */
-	  --accent-soft:rgba(225,6,0,.18);
+  --radius:18px;
+}
 
-	  --radius:18px;
-	}
+/* =========================================
+   BASE
+========================================= */
 
-	/* =========================================
-	   BASE
-	========================================= */
+*{ box-sizing:border-box; }
 
-	body{
-	  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-	  margin:16px;
-	  color:var(--text);
-	  min-height:100vh;
+body{
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  margin:16px;
+  color:var(--text);
+  min-height:100vh;
 
-	  background:
-		radial-gradient(1000px 700px at 15% 0%, rgba(225,6,0,.08), transparent 60%),
-		radial-gradient(800px 600px at 90% 20%, rgba(255,255,255,.03), transparent 60%),
-		linear-gradient(180deg,#0b0f14 0%,#0f141c 50%,#0b0f14 100%);
-	}
+  background:
+    radial-gradient(1000px 700px at 15% 0%, rgba(225,6,0,.08), transparent 60%),
+    radial-gradient(800px 600px at 90% 20%, rgba(255,255,255,.03), transparent 60%),
+    linear-gradient(180deg,#0b0f14 0%,#0f141c 50%,#0b0f14 100%);
+}
 
-	.app{
-	  max-width:1100px;
-	  margin:0 auto;
-	}
+.app{
+  max-width:1100px;
+  margin:0 auto;
+}
 
-	h1{
-	  margin:0;
-	  font-size:22px;
-	  letter-spacing:-.3px;
-	}
+h1{
+  margin:0;
+  font-size:22px;
+  letter-spacing:-.3px;
+}
 
-	.small{ font-size:12px; color:var(--muted); }
-	.muted{ color:var(--muted); }
-	.mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.small{ font-size:12px; color:var(--muted); }
+.muted{ color:var(--muted); }
+.mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-	.row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
-	.grow{ flex:1 1 auto; }
+.row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.grow{ flex:1 1 auto; }
 
-	.divider{
-	  height:1px;
-	  background:linear-gradient(to right, transparent, var(--accent-soft), transparent);
-	  margin:12px 0;
-	}
+.divider{
+  height:1px;
+  background:linear-gradient(to right, transparent, var(--accent-soft), transparent);
+  margin:12px 0;
+}
 
-	/* =========================================
-	   HEADER
-	========================================= */
+/* =========================================
+   HEADER
+========================================= */
 
-	.topbar{
-	  display:flex;
-	  justify-content:space-between;
-	  align-items:flex-end;
-	  gap:12px;
-	  padding:16px;
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:16px;
 
-	  background:rgba(18,22,30,.85);
-	  backdrop-filter:blur(12px);
-	  border:1px solid var(--border);
-	  border-radius:var(--radius);
-	  box-shadow:0 20px 50px rgba(0,0,0,.6);
-	  margin-bottom:14px;
-	}
+  background:rgba(18,22,30,.85);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:0 20px 50px rgba(0,0,0,.6);
+  margin-bottom:14px;
+}
 
-	/* =========================================
-	   CARDS
-	========================================= */
+/* =========================================
+   CARDS
+========================================= */
 
-	.card{
-	  border:1px solid var(--border);
-	  background:var(--bg-card);
-	  backdrop-filter:blur(10px);
-	  border-radius:var(--radius);
-	  padding:14px;
-	  box-shadow:0 20px 45px rgba(0,0,0,.55);
-	}
+.card{
+  border:1px solid var(--border);
+  background:var(--bg-card);
+  backdrop-filter:blur(10px);
+  border-radius:var(--radius);
+  padding:14px;
+  box-shadow:0 20px 45px rgba(0,0,0,.55);
+}
 
-	/* =========================================
-	   TABS
-	========================================= */
+/* =========================================
+   TABS
+========================================= */
 
-	.tabs{
-	  display:flex;
-	  gap:8px;
-	  flex-wrap:wrap;
-	  padding:8px;
-	  border-radius:var(--radius);
-	  border:1px solid var(--border);
-	  background:rgba(15,20,28,.9);
-	  margin-bottom:12px;
-	}
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:8px;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  background:rgba(15,20,28,.9);
+  margin-bottom:12px;
+}
 
-	.tab{
-	  padding:8px 14px;
-	  border-radius:12px;
-	  border:1px solid transparent;
-	  background:transparent;
-	  color:var(--muted);
-	  cursor:pointer;
-	  transition:all .18s ease;
-	}
+.tab{
+  padding:8px 14px;
+  border-radius:12px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  transition:all .18s ease;
+  font-weight:600;
+}
 
-	/* hover only inactive */
-	.tab:not(.active):hover{
-	  color:#fff;
-	  background:rgba(255,255,255,.05);
-	  transform:translateY(-1px);
-	}
+.tab:not(.active):hover{
+  color:#fff;
+  background:rgba(255,255,255,.05);
+  transform:translateY(-1px);
+}
 
-	.tab.active{
-	  background:var(--accent);
-	  color:#fff;
-	  border-color:var(--accent);
-	  box-shadow:0 8px 20px rgba(225,6,0,.4);
-	}
+.tab.active{
+  background:var(--accent);
+  color:#fff;
+  border-color:var(--accent);
+  box-shadow:0 8px 20px rgba(225,6,0,.4);
+}
 
-	/* =========================================
-	   BUTTONS
-	========================================= */
+/* =========================================
+   BUTTONS
+========================================= */
 
-	.btn{
-	  padding:8px 12px;
-	  border-radius:12px;
-	  border:1px solid var(--border);
-	  background:var(--bg-elev);
-	  color:var(--text);
-	  cursor:pointer;
-	  transition:all .15s ease;
-	}
+.btn{
+  padding:8px 12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--bg-elev);
+  color:var(--text);
+  cursor:pointer;
+  transition:all .15s ease;
+  font-size:13px;
+}
 
-	.btn:hover{
-	  background:rgba(255,255,255,.06);
-	  transform:translateY(-1px);
-	}
+.btn:hover:not(:disabled){
+  background:rgba(255,255,255,.06);
+  transform:translateY(-1px);
+}
 
-	.btn.primary{
-	  background:var(--accent);
-	  border-color:var(--accent);
-	  color:#fff;
-	  box-shadow:0 10px 22px rgba(225,6,0,.35);
-	}
+.btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
 
-	.btn.primary:hover{
-	  box-shadow:0 14px 30px rgba(225,6,0,.45);
-	}
+.btn.primary{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+  box-shadow:0 10px 22px rgba(225,6,0,.35);
+}
 
-	/* =========================================
-	   TABLES
-	========================================= */
+.btn.primary:hover:not(:disabled){
+  box-shadow:0 14px 30px rgba(225,6,0,.45);
+}
 
-	table{
-	  width:100%;
-	  border-collapse:collapse;
-	}
+/* =========================================
+   TABLES
+========================================= */
 
-	th, td{
-	  border:1px solid var(--border);
-	  padding:6px 8px;
-	  text-align:left;
-	}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
 
-	th{
-	  background:rgba(255,255,255,.05);
-	  color:#fff;
-	  position:sticky;
-	  top:0;
-	  z-index:1;
-	}
+th, td{
+  border:1px solid var(--border);
+  padding:6px 8px;
+  text-align:left;
+}
 
-	.right{ text-align:right; }
+th{
+  background:rgba(255,255,255,.05);
+  color:#fff;
+  position:sticky;
+  top:0;
+  z-index:1;
+}
 
-	/* =========================================
-	   FORM ELEMENTS
-	========================================= */
+.right{ text-align:right; }
 
-	select,
-	input[type="number"]{
-	  padding:6px 8px;
-	  border-radius:12px;
-	  border:1px solid var(--border);
-	  background:var(--bg-elev);
-	  color:var(--text);
-	  max-width:100%;
-	}
+/* =========================================
+   FORM ELEMENTS
+========================================= */
 
-	input[type="number"]{ width:70px; }
+select,
+input[type="number"]{
+  padding:6px 8px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--bg-elev);
+  color:var(--text);
+  max-width:100%;
+}
 
-	select:focus,
-	input:focus,
-	button:focus{
-	  outline:none;
-	  border-color:var(--accent);
-	  box-shadow:0 0 0 2px var(--accent-soft);
-	}
+input[type="number"]{ width:70px; }
 
-	/* =========================================
-	   PILLS (FIXED FOR DARK)
-	========================================= */
+select:focus,
+input:focus,
+button:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 2px var(--accent-soft);
+}
 
-	.pill{
-	  display:inline-flex;
-	  align-items:center;
-	  gap:6px;
-	  padding:4px 10px;
-	  border-radius:999px;
-	  font-size:12px;
-	  border:1px solid var(--border);
-	  background:rgba(255,255,255,.06);
-	  color:#fff;
-	}
+/* =========================================
+   PILLS
+========================================= */
 
-	/* Sprint badge */
-	.pill span.muted{
-	  color:#d1d5db;
-	}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.06);
+  color:#fff;
+}
 
-	/* Status */
-	.ok{ background:rgba(0,200,0,.15); border-color:rgba(0,200,0,.4); }
-	.warn{ background:rgba(255,170,0,.18); border-color:rgba(255,170,0,.45); }
-	.danger{ background:rgba(225,6,0,.25); border-color:rgba(225,6,0,.6); }
+.pill span.muted{
+  color:#d1d5db;
+}
 
-	/* =========================================
-	   CHIPS
-	========================================= */
+.ok{ background:rgba(0,200,0,.15); border-color:rgba(0,200,0,.4); }
+.warn{ background:rgba(255,170,0,.18); border-color:rgba(255,170,0,.45); }
+.danger{ background:rgba(225,6,0,.25); border-color:rgba(225,6,0,.6); }
 
-	.chip{
-	  display:inline-flex;
-	  align-items:center;
-	  gap:8px;
-	  padding:4px 10px;
-	  border-radius:999px;
-	  font-size:12px;
-	  font-weight:700;
-	  white-space:nowrap;
-	  border:1px solid rgba(255,255,255,.08);
-	}
+/* =========================================
+   CHIPS
+========================================= */
 
-	.chip-dot{
-	  width:8px;
-	  height:8px;
-	  border-radius:999px;
-	  background:#fff;
-	  border:1px solid rgba(0,0,0,.4);
-	}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+  border:1px solid rgba(255,255,255,.08);
+}
 
-	/* =========================================
-	   GRID
-	========================================= */
+.chip-dot{
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid rgba(0,0,0,.4);
+}
 
-	.grid{ display:grid; gap:12px; }
-	.two{ grid-template-columns:1fr; }
-	.scroll{ max-height:62vh; overflow:auto; border-radius:var(--radius); }
+/* =========================================
+   GRID
+========================================= */
 
-	@media (min-width:920px){
-	  .two{ grid-template-columns:1fr 1fr; }
-	}
+.grid{ display:grid; gap:12px; }
+.two{ grid-template-columns:1fr; }
+.subgrid{ display:grid; gap:12px; grid-template-columns:1fr; }
+.scroll{ max-height:62vh; overflow:auto; border-radius:var(--radius); }
 
-	#view{ margin-top:12px; }
+@media (min-width:920px){
+  .two{ grid-template-columns:1fr 1fr; }
+  .subgrid{ grid-template-columns:1fr 1fr; }
+}
 
-	</style>
+#view{ margin-top:12px; }
+</style>
 </head>
 <body>
-  
-  <div class="app">
-    <div class="topbar">
-      <div class="titleblock">
-        <h1>F1 Dinner Cup</h1>
-        <div class="subtitle">Family picks • Weekly Meal Winner</div>
-      </div>
-      <div class="statusline">
-        <span class="pill" id="saveStatus"></span>
-      </div>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1>F1 Dinner Cup</h1>
+      <div class="small">Weekly driver picks, sprint &amp; GP scoring, and season standings.</div>
     </div>
+    <div class="row">
+      <span id="syncStatus" class="pill warn">Connecting...</span>
+      <button class="btn" id="btnReloadServer">Reload</button>
+      <button class="btn" id="btnExport">Export JSON</button>
+      <label class="btn" style="cursor:pointer;">
+        Import JSON
+        <input type="file" id="fileImport" accept="application/json" style="display:none;" />
+      </label>
+    </div>
+  </div>
 
   <div class="tabs">
-    <button class="tab active" data-view="weekend">Race Weekend</button>
-    <button class="tab" data-view="weeklyWinners">Weekly Winners</button>
+    <button class="tab active" data-view="weekend">Weekend Picks</button>
     <button class="tab" data-view="season">Season Picks</button>
-    <button class="tab" data-view="leaderboard">Leaderboards</button>
+    <button class="tab" data-view="leaderboard">Standings</button>
+    <button class="tab" data-view="weeklyWinners">Weekly Winners</button>
     <button class="tab" data-view="results">Commissioner Results</button>
   </div>
+
   <div id="view"></div>
+</div>
 
-  <div class="row" style="margin-bottom:12px;">
-    <button class="btn" id="btnExport">Export JSON</button>
-    <label class="btn" style="display:inline-block;">
-      Import JSON
-      <input id="fileImport" type="file" accept="application/json" style="display:none;">
-    </label>
-    <span class="small muted" style="margin-left:auto;">Tip: Use “Next Open” to jump to the next weekend you can still pick.</span>
-  </div>
 <script>
-
 /* =========================================================
-   CONFIG
-   ========================================================= */
+   CONFIG & DATA
+========================================================= */
 const API_BASE = "https://f1-dinner-cup-api.spitlerj07.workers.dev";
-const jolpica_BASE = "https://api.jolpi.ca/ergast/f1";
+const JOLPICA_BASE = "https://api.jolpi.ca/ergast/f1";
 const jolpica_SEASON = "2026";
-	
-const players = ["Jason", "Erika", "Archer"];
+const STORAGE_KEY = "spitler_f1_fantasy_server_cache_v1";
+
+const players = ["Husband", "Wife"];
 
 const teamColors = {
-  "alpine":         { bg: "#061a4d", fg: "#FF88BD" },
-  "aston_martin":   { bg: "#00665e", fg: "#b9c600" },
-  "audi":           { bg: "#101319", fg: "#ffffff" },
-  "cadillac":       { bg: "#ffffff", fg: "#000000" },
-  "ferrari":        { bg: "#da291c", fg: "#ffffff" },
-  "haas":           { bg: "#e6002d", fg: "#000000" },
-  "mclaren":        { bg: "#ff8000", fg: "#ffffff" },
-  "mercedes":       { bg: "#00f5d0", fg: "#00a39e" },
-  "rb":    			{ bg: "#070b36", fg: "#ffffff" },
-  "red_bull": 		{ bg: "#00162b", fg: "#db0a40" },
-  "williams":       { bg: "#041E42", fg: "#00A3E0" },
+  mclaren:      { bg: "#FF8000", fg: "#111111" },
+  ferrari:      { bg: "#E80020", fg: "#FFFFFF" },
+  red_bull:     { bg: "#3671C6", fg: "#FFFFFF" },
+  mercedes:     { bg: "#27F4D2", fg: "#111111" },
+  aston_martin: { bg: "#229971", fg: "#FFFFFF" },
+  alpine:       { bg: "#0093CC", fg: "#FFFFFF" },
+  williams:     { bg: "#64C4FF", fg: "#111111" },
+  rb:           { bg: "#6692FF", fg: "#111111" },
+  audi:         { bg: "#E10600", fg: "#FFFFFF" },
+  haas:         { bg: "#B6BABD", fg: "#111111" },
+  cadillac:     { bg: "#1E293B", fg: "#F8FAFC" }
 };
 
 const drivers = [
-  { driverId: "gasly",  constructorId: "alpine", team: "Alpine F1 Team", familyName: "Gasly", displayName: "Pierre Gasly", number: "10" },
-  { driverId: "colapinto", constructorId: "alpine", team: "Alpine F1 Team", familyName: "Colapinto", displayName: "Franco Colapinto", number: "43" },
-  { driverId: "alonso", constructorId: "aston_martin", team: "Aston Martin", familyName: "Alonso", displayName: "Fernando Alonso", number: "14" },
-  { driverId: "stroll", constructorId: "aston_martin", team: "Aston Martin", familyName: "Stroll", displayName: "Lance Stroll", number: "18" },
-  { driverId: "hulkenberg", constructorId: "audi", team: "Audi", familyName: "Hulkenberg", displayName: "Nico Hulkenberg", number: "27" },
-  { driverId: "bortoleto", constructorId: "audi", team: "Audi", familyName: "Bortoleto", displayName: "Gabriel Bortoleto", number: "5" },
-  { driverId: "perez", constructorId: "cadillac", team: "Cadillac F1 Team", familyName: "Perez", displayName: "Sergio Perez", number: "11" },
-  { driverId: "bottas", constructorId: "cadillac", team: "Cadillac F1 Team", familyName: "Bottas", displayName: "Valtteri Bottas", number: "77" },
-  { driverId: "leclerc", constructorId: "ferrari", team: "Ferrari", familyName: "Leclerc", displayName: "Charles Leclerc", number: "16" },
-  { driverId: "hamilton", constructorId: "ferrari", team: "Ferrari", familyName: "Hamilton", displayName: "Lewis Hamilton", number: "44" },
-  { driverId: "ocon", constructorId: "haas", team: "Haas F1 Team", familyName: "Ocon", displayName: "Esteban Ocon", number: "31" },
-  { driverId: "bearman", constructorId: "haas", team: "Haas F1 Team", familyName: "Bearman", displayName: "Oliver Bearman", number: "87" },
-  { driverId: "norris", constructorId: "mclaren", team: "McLaren", familyName: "Norris", displayName: "Lando Norris", number: "1" },
-  { driverId: "piastri", constructorId: "mclaren", team: "McLaren", familyName: "Piastri", displayName: "Oscar Piastri", number: "81" },
-  { driverId: "russell", constructorId: "mercedes", team: "Mercedes", familyName: "Russell", displayName: "George Russell", number: "63" },
-  { driverId: "antonelli", constructorId: "mercedes", team: "Mercedes", familyName: "Antonelli", displayName: "Kimi Antonelli", number: "12" },
-  { driverId: "lawson", constructorId: "rb", team: "RB F1 Team", familyName: "Lawson", displayName: "Liam Lawson", number: "30" },
-  { driverId: "arvid_lindblad", constructorId: "rb", team: "RB F1 Team", familyName: "Lindblad", displayName: "Arvid Lindblad", number: "41" },
-  { driverId: "max_verstappen", constructorId: "red_bull", team: "Red Bull", familyName: "Verstappen", displayName: "Max Verstappen", number: "3" },
-  { driverId: "hadjar", constructorId: "red_bull", team: "Red Bull", familyName: "Hadjar", displayName: "Isack Hadjar", number: "6" },
-  { driverId: "sainz", constructorId: "williams", team: "Williams", familyName: "Sainz", displayName: "Carlos Sainz", number: "55" },
-  { driverId: "albon", constructorId: "williams", team: "Williams", familyName: "Albon", displayName: "Alex Albon", number: "23" },
+  { driverId: "norris",         displayName: "Lando Norris",       team: "McLaren",      constructorId: "mclaren" },
+  { driverId: "piastri",        displayName: "Oscar Piastri",      team: "McLaren",      constructorId: "mclaren" },
+  { driverId: "leclerc",        displayName: "Charles Leclerc",    team: "Ferrari",      constructorId: "ferrari" },
+  { driverId: "hamilton",       displayName: "Lewis Hamilton",     team: "Ferrari",      constructorId: "ferrari" },
+  { driverId: "max_verstappen", displayName: "Max Verstappen",     team: "Red Bull",     constructorId: "red_bull" },
+  { driverId: "hadjar",         displayName: "Isack Hadjar",       team: "Red Bull",     constructorId: "red_bull" },
+  { driverId: "russell",        displayName: "George Russell",     team: "Mercedes",     constructorId: "mercedes" },
+  { driverId: "antonelli",      displayName: "Kimi Antonelli",     team: "Mercedes",     constructorId: "mercedes" },
+  { driverId: "alonso",         displayName: "Fernando Alonso",    team: "Aston Martin", constructorId: "aston_martin" },
+  { driverId: "stroll",         displayName: "Lance Stroll",       team: "Aston Martin", constructorId: "aston_martin" },
+  { driverId: "gasly",          displayName: "Pierre Gasly",       team: "Alpine",       constructorId: "alpine" },
+  { driverId: "colapinto",      displayName: "Franco Colapinto",   team: "Alpine",       constructorId: "alpine" },
+  { driverId: "albon",          displayName: "Alexander Albon",    team: "Williams",     constructorId: "williams" },
+  { driverId: "sainz",          displayName: "Carlos Sainz",       team: "Williams",     constructorId: "williams" },
+  { driverId: "lawson",         displayName: "Liam Lawson",        team: "Racing Bulls", constructorId: "rb" },
+  { driverId: "arvid_lindblad", displayName: "Arvid Lindblad",     team: "Racing Bulls", constructorId: "rb" },
+  { driverId: "hulkenberg",     displayName: "Nico Hulkenberg",    team: "Audi",         constructorId: "audi" },
+  { driverId: "bortoleto",      displayName: "Gabriel Bortoleto",  team: "Audi",         constructorId: "audi" },
+  { driverId: "ocon",           displayName: "Esteban Ocon",       team: "Haas",         constructorId: "haas" },
+  { driverId: "bearman",        displayName: "Oliver Bearman",     team: "Haas",         constructorId: "haas" },
+  { driverId: "perez",          displayName: "Sergio Perez",       team: "Cadillac",     constructorId: "cadillac" },
+  { driverId: "bottas",         displayName: "Valtteri Bottas",    team: "Cadillac",     constructorId: "cadillac" }
 ];
 
 const teams = [...new Set(drivers.map(d => d.team))].sort();
 const constructorIdByTeam = Object.fromEntries(drivers.map(d => [d.team, d.constructorId]));
+const driverById = Object.fromEntries(drivers.map(d => [d.driverId, d]));
+
 const jolpica_DRIVER_ID_ALIASES = {
   verstappen: "max_verstappen",
   lindblad: "arvid_lindblad",
   arvid_lindblad: "arvid_lindblad",
-  bortoletto: "bortoleto",
+  bortoletto: "bortoleto"
 };
-// IMPORTANT: sprint weekends should include BOTH SP + GP events inside one weekend.
-// You can expand this list for the full season.
+
 const weekends = [
   {
     id: "1",
@@ -485,15 +487,15 @@ const weekends = [
     label: "Italian GP (Round 13)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP13", label: "Italian GP @ Autodromo Nazionale Monza", type: "GP", dateTimeText: "Sunday 9/6 @ 9:00 AM" }
+      { id: "GP13", label: "Italian GP @ Monza", type: "GP", dateTimeText: "Sunday 9/6 @ 9:00 AM" }
     ]
   },
   {
     id: "14",
-    label: "Spanish GP (Round 14)",
+    label: "Spanish GP - Madrid (Round 14)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP14", label: "Spanish GP @ Madring Street Circuit", type: "GP", dateTimeText: "Sunday 9/13 @ 9:00 AM" }
+      { id: "GP14", label: "Spanish GP @ Madring", type: "GP", dateTimeText: "Sunday 9/13 @ 9:00 AM" }
     ]
   },
   {
@@ -506,81 +508,69 @@ const weekends = [
   },
   {
     id: "16",
-    label: "Bahrain Grand Prix (Round 16)",
-    pickLockText: "Lock GP pick after Qualifying",
+    label: "Singapore Sprint + GP (Round 16)",
+    pickLockText: "Two-stage lock: Sprint after Sprint Qualifying, GP after Qualifying",
     events: [
-      { id: "GP16", label: "Bahrain GP @ Sepang Circuit (Malaysia)", type: "GP", dateTimeText: "Sunday 10/4 @ 11:00 AM" }
+      { id: "SP6", label: "Singapore Sprint @ Marina Bay", type: "SP", dateTimeText: "Saturday 10/10 @ 5:00 AM" },
+      { id: "GP16", label: "Singapore GP @ Marina Bay", type: "GP", dateTimeText: "Sunday 10/11 @ 8:00 AM" }
     ]
   },
   {
     id: "17",
-    label: "Singapore Sprint + GP (Round 17)",
-    pickLockText: "Two-stage lock: Sprint after Sprint Qualifying, GP after Qualifying",
+    label: "United States GP (Round 17)",
+    pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "SP6", label: "Singapore Sprint @ Marina Bay Street Circuit", type: "SP", dateTimeText: "Saturday 10/10 @ 5:00 AM" },
-      { id: "GP17", label: "Singapore GP @ Marina Bay Street Circuit", type: "GP", dateTimeText: "Sunday 10/11 @ 8:00 AM" }
+      { id: "GP17", label: "United States GP @ COTA", type: "GP", dateTimeText: "Sunday 10/25 @ 4:00 PM" }
     ]
   },
   {
     id: "18",
-    label: "United States GP (Round 18)",
+    label: "Mexico City GP (Round 18)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP18", label: "United States GP @ Circuit of the Americas", type: "GP", dateTimeText: "Sunday 10/25 @ 4:00 PM" }
+      { id: "GP18", label: "Mexico City GP @ Autódromo Hermanos Rodríguez", type: "GP", dateTimeText: "Sunday 11/1 @ 3:00 PM" }
     ]
   },
   {
     id: "19",
-    label: "Mexico GP (Round 19)",
+    label: "São Paulo GP (Round 19)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP19", label: "Mexico GP @ Autódromo Hermanos Rodríguez", type: "GP", dateTimeText: "Sunday 11/1 @ 3:00 PM" }
+      { id: "GP19", label: "São Paulo GP @ Interlagos", type: "GP", dateTimeText: "Sunday 11/8 @ 12:00 PM" }
     ]
   },
   {
     id: "20",
-    label: "Brazilian GP (Round 20)",
+    label: "Las Vegas GP (Round 20)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP20", label: "Brazilian GP @ Interlagos", type: "GP", dateTimeText: "Sunday 11/8 @ 12:00 PM" }
+      { id: "GP20", label: "Las Vegas GP @ Las Vegas Strip", type: "GP", dateTimeText: "Saturday 11/21 @ 11:00 PM" }
     ]
   },
   {
     id: "21",
-    label: "Las Vegas GP (Round 21)",
+    label: "Qatar GP (Round 21)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP21", label: "Las Vegas GP @ Las Vegas Street Circuit", type: "GP", dateTimeText: "Saturday 11/21 @ 11:00 PM" }
+      { id: "GP21", label: "Qatar GP @ Lusail Int’l Circuit", type: "GP", dateTimeText: "Sunday 11/29 @ 11:00 AM" }
     ]
   },
   {
     id: "22",
-    label: "Qatar GP (Round 22)",
+    label: "Abu Dhabi GP (Round 22)",
     pickLockText: "Lock GP pick after Qualifying",
     events: [
-      { id: "GP22", label: "Qatar GP @ Lusail Int’l Circuit", type: "GP", dateTimeText: "Sunday 11/29 @ 11:00 AM" }
+      { id: "GP22", label: "Abu Dhabi GP @ Yas Marina", type: "GP", dateTimeText: "Sunday 12/6 @ 8:00 AM" }
     ]
-  },
-  {
-    id: "23",
-    label: "Abu Dhabi GP (Round 23)",
-    pickLockText: "Lock GP pick after Qualifying",
-    events: [
-      { id: "GP23", label: "Abu Dhabi GP @ Yas Marina Circuit", type: "GP", dateTimeText: "Sunday 12/6 @ 8:00 AM" }
-    ]
-  },
+  }
 ];
-
 
 const pointsGP = { 1:25, 2:18, 3:15, 4:12, 5:10, 6:8, 7:6, 8:4, 9:2, 10:1 };
 const pointsSP = { 1:8, 2:7, 3:6, 4:5, 5:4, 6:3, 7:2, 8:1 };
 
 /* =========================================================
-   STATE / STORAGE
-   ========================================================= */
-
-const STORAGE_KEY = "spitler_f1_fantasy_server_cache_v1";
-
+   STATE / STORAGE / SERVER SYNC (CLOUDFLARE ZERO TRUST)
+========================================================= */
 function buildAllEventsFromWeekends() {
   const map = new Map();
   for (const w of weekends) for (const e of w.events) map.set(e.id, e);
@@ -589,86 +579,110 @@ function buildAllEventsFromWeekends() {
 const events = buildAllEventsFromWeekends();
 
 function defaultState() {
-  // results[eventId][driverId] = finishing place
   const results = {};
   for (const e of events) results[e.id] = {};
 
-  // seasonPicks[player] = { driverId, teamName }
   const seasonPicks = {};
   for (const p of players) seasonPicks[p] = { driverId: "", teamName: "" };
 
-  // weeklyPick[weekendId][player][eventId] = driverId
   const weeklyPick = {};
+  const eventLocks = {};
   for (const w of weekends) {
     weeklyPick[w.id] = {};
     for (const p of players) {
       weeklyPick[w.id][p] = {};
       for (const e of w.events) weeklyPick[w.id][p][e.id] = "";
     }
+    for (const e of w.events) eventLocks[e.id] = false;
   }
-
-  // lock[weekendId][eventId] = boolean (two-stage lock)
-  const lock = {};
-  for (const w of weekends) {
-    lock[w.id] = {};
-    for (const e of w.events) lock[w.id][e.id] = false;
-  }
-
-  // seasonLock: locks season picks (before race 1)
-  const seasonLock = false;
 
   return {
     results,
     seasonPicks,
     weeklyPick,
-    lock,
-    seasonLock,
-    ui: { view:"weekend", selectedWeekendId: weekends[0]?.id || "" }
+    eventLocks,
+    seasonLock: false,
+    ui: {
+      view: "weekend",
+      selectedWeekendId: weekends[0].id
+    }
   };
 }
 
-function hydrateState(parsed) {
+function hydrateState(raw) {
   const base = defaultState();
-  if (!parsed || typeof parsed !== "object") return base;
+  if (!raw || typeof raw !== "object") return base;
 
-  // results
-  for (const ev of events) {
-    base.results[ev.id] = { ...(parsed.results?.[ev.id] || {}) };
-  }
-
-  // season picks
-  for (const p of players) {
-    base.seasonPicks[p] = {
-      driverId: parsed.seasonPicks?.[p]?.driverId || "",
-      teamName: parsed.seasonPicks?.[p]?.teamName || ""
-    };
-  }
-
-  // weekly picks + locks (ensures newly added weekends like Round 23 exist)
-  for (const w of weekends) {
-    for (const e2 of w.events) {
-      base.lock[w.id][e2.id] = !!parsed.lock?.[w.id]?.[e2.id];
-    }
-    for (const p of players) {
-      for (const e2 of w.events) {
-        base.weeklyPick[w.id][p][e2.id] = parsed.weeklyPick?.[w.id]?.[p]?.[e2.id] || "";
+  if (raw.results) {
+    for (const e of events) {
+      if (raw.results[e.id] && typeof raw.results[e.id] === "object") {
+        base.results[e.id] = { ...raw.results[e.id] };
       }
     }
   }
-
-  base.seasonLock = !!parsed.seasonLock;
-  base.ui.view = parsed.ui?.view || base.ui.view;
-  base.ui.selectedWeekendId = parsed.ui?.selectedWeekendId || base.ui.selectedWeekendId;
-
+  if (raw.seasonPicks) {
+    for (const p of players) {
+      if (raw.seasonPicks[p]) {
+        base.seasonPicks[p] = {
+          driverId: raw.seasonPicks[p].driverId || "",
+          teamName: raw.seasonPicks[p].teamName || ""
+        };
+      }
+    }
+  }
+  if (raw.weeklyPick) {
+    for (const w of weekends) {
+      if (!raw.weeklyPick[w.id]) continue;
+      for (const p of players) {
+        if (!raw.weeklyPick[w.id][p]) continue;
+        for (const e of w.events) {
+          base.weeklyPick[w.id][p][e.id] = raw.weeklyPick[w.id][p][e.id] || "";
+        }
+      }
+    }
+  }
+  if (raw.eventLocks) {
+    for (const e of events) {
+      base.eventLocks[e.id] = !!raw.eventLocks[e.id];
+    }
+  }
+  base.seasonLock = !!raw.seasonLock;
+  if (raw.ui) {
+    base.ui.view = raw.ui.view || "weekend";
+    base.ui.selectedWeekendId = raw.ui.selectedWeekendId || weekends[0].id;
+  }
   return base;
+}
+
+let state = defaultState();
+
+function setSyncStatus(text, kind = "ok") {
+  const el = document.getElementById("syncStatus");
+  if (!el) return;
+  el.textContent = text;
+  el.className = `pill ${kind}`;
+}
+
+function loadLocalCache() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return hydrateState(JSON.parse(raw));
+  } catch (e) {}
+  return defaultState();
+}
+
+function saveLocalCache() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
 }
 
 async function loadStateFromServer() {
   const res = await fetch(`${API_BASE}/state`, {
     method: "GET",
-    credentials: "include",
+    credentials: "include"
   });
-  if (!res.ok) throw new Error("Failed to load state");
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   if (!data || (typeof data === "object" && Object.keys(data).length === 0)) {
     return defaultState();
@@ -676,498 +690,339 @@ async function loadStateFromServer() {
   return hydrateState(data);
 }
 
-function loadStateFromLocalCache() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
-    return hydrateState(JSON.parse(raw));
-  } catch {
-    return defaultState();
-  }
-}
-
-let state = defaultState();
-let saveTimer = null;
-let saveDebounceTimer = null;
-
-function setSaveStatus(text) {
-  const el = document.getElementById("saveStatus");
-  if (!el) return;
-  el.textContent = text || "";
-}
-
-function cacheLocally() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-}
-
+let pushTimer = null;
 async function pushStateToServer() {
   const res = await fetch(`${API_BASE}/state`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(state),
+    body: JSON.stringify(state)
   });
-  if (!res.ok) throw new Error("Failed to save state");
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
-function saveState() {
-  // Debounced save so typing/scrolling doesn't hammer the API
-  cacheLocally();
-  setSaveStatus("Saving…");
-
-  clearTimeout(saveDebounceTimer);
-  saveDebounceTimer = setTimeout(async () => {
+function saveState(syncRemote = true) {
+  saveLocalCache();
+  if (!syncRemote) return;
+  setSyncStatus("Saving...", "warn");
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async () => {
     try {
       await pushStateToServer();
-      setSaveStatus("Saved");
-    } catch (e) {
-      setSaveStatus("Offline (saved locally)");
+      setSyncStatus("Saved", "ok");
+    } catch (err) {
+      console.error("Server save failed:", err);
+      setSyncStatus("Offline (local cache)", "danger");
     }
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => setSaveStatus(""), 1200);
-  }, 350);
+  }, 250);
 }
 
 /* =========================================================
-   HELPERS
-   ========================================================= */
-
+   HELPERS & SCORING
+========================================================= */
 function colorForTeam(team) {
-  const constructorId = constructorIdByTeam[team] || team;
-  return teamColors[constructorId] || null;
+  const cid = constructorIdByTeam[team];
+  return teamColors[cid] || { bg: "#334155", fg: "#ffffff" };
 }
 
 function teamStyle(team) {
   const c = colorForTeam(team);
-  if (!c) return "";
-  return `background:${c.bg}; color:${c.fg};`;
-}
-
-function driverById(id){ return drivers.find(d => d.driverId === id) || null; }
-
-function driverChip(driverId) {
-  const d = driverById(driverId);
-  if (!d) return `<span class="pill">(none)</span>`;
-  const c = teamColors[d.constructorId] || { bg:"#f2f2f2", fg:"#111" };
-  return `<span class="chip" style="background:${c.bg}; color:${c.fg};">
-    <span class="chip-dot"></span>${d.displayName}
-  </span>`;
+  return `background:${c.bg}; color:${c.fg}; font-weight:700;`;
 }
 
 function teamChip(team) {
-  const c = colorForTeam(team) || { bg:"#f2f2f2", fg:"#111" };
-  return `<span class="chip" style="background:${c.bg}; color:${c.fg};">
-    <span class="chip-dot"></span>${team}
-  </span>`;
+  const c = colorForTeam(team) || { bg: "#f2f2f2", fg: "#111" };
+  return `<span class="chip" style="background:${c.bg}; color:${c.fg};"><span class="chip-dot"></span>${team}</span>`;
 }
 
-// Driver dropdown options: driver name only (no team label)
-function driverOptionsHTML(selectedId, includeBlank=true) {
-  const sorted = drivers.slice().sort((a,b) => a.displayName.localeCompare(b.displayName));
+function driverChip(driverId) {
+  const d = driverById[driverId];
+  if (!d) return `<span class="pill">${driverId}</span>`;
+  const c = teamColors[d.constructorId] || { bg: "#334155", fg: "#ffffff" };
+  return `<span class="chip" style="background:${c.bg}; color:${c.fg};"><span class="chip-dot"></span>${d.displayName}</span>`;
+}
+
+function driverOptionsHTML(selectedId, includeBlank = true) {
+  const sorted = drivers.slice().sort((a, b) => a.displayName.localeCompare(b.displayName));
   const opts = sorted.map(d => {
     const c = teamColors[d.constructorId] || {};
     const style = c.bg ? `style="background:${c.bg}; color:${c.fg};"` : "";
-    return `<option value="${d.driverId}" ${d.driverId===selectedId?"selected":""} ${style}>${d.displayName}</option>`;
+    return `<option value="${d.driverId}" ${d.driverId === selectedId ? "selected" : ""} ${style}>${d.displayName}</option>`;
   }).join("");
-  return (includeBlank ? `<option value="" ${!selectedId?"selected":""}>(select)</option>` : "") + opts;
+  return (includeBlank ? `<option value="" ${!selectedId ? "selected" : ""}>(select)</option>` : "") + opts;
 }
 
-function teamOptionsHTML(selectedTeam, includeBlank=true) {
+function teamOptionsHTML(selectedTeam, includeBlank = true) {
   const opts = teams.map(t => {
     const c = colorForTeam(t) || {};
     const style = c.bg ? `style="background:${c.bg}; color:${c.fg};"` : "";
-    return `<option value="${t}" ${t===selectedTeam?"selected":""} ${style}>${t}</option>`;
+    return `<option value="${t}" ${t === selectedTeam ? "selected" : ""} ${style}>${t}</option>`;
   }).join("");
-  return (includeBlank ? `<option value="" ${!selectedTeam?"selected":""}>(select)</option>` : "") + opts;
+  return (includeBlank ? `<option value="" ${!selectedTeam ? "selected" : ""}>(select)</option>` : "") + opts;
 }
 
-function setView(view) {
-  state.ui.view = view;
-  saveState();
-  render();
-}
-
-function setSelectedWeekend(id) {
-  state.ui.selectedWeekendId = id;
-  saveState();
-  render();
-}
-
-function weekendIndexById(id) {
-  return weekends.findIndex(w => w.id === id);
-}
-
-// Picks the next weekend in the calendar (no skipping).
-function goNextWeekend() {
-  const idx = weekendIndexById(state.ui.selectedWeekendId);
-  const nextIdx = idx + 1;
-  if (nextIdx >= 0 && nextIdx < weekends.length) setSelectedWeekend(weekends[nextIdx].id);
-}
-
-// Picks the previous weekend in the calendar (no skipping).
-function goPrevWeekend() {
-  const idx = weekendIndexById(state.ui.selectedWeekendId);
-  const prevIdx = idx - 1;
-  if (prevIdx >= 0 && prevIdx < weekends.length) setSelectedWeekend(weekends[prevIdx].id);
-}
-
-// Jumps to the next weekend that still has at least one unlocked event.
-// If the currently selected weekend is still open, this keeps you on it.
-function goNextOpenWeekend() {
-  const start = Math.max(0, weekendIndexById(state.ui.selectedWeekendId));
-  if (!weekends.length) return;
-
-  for (let k = 0; k < weekends.length; k++) {
-    const i = (start + k) % weekends.length;
-    const w = weekends[i];
-    if (!isWeekendFullyLocked(w)) {
-      setSelectedWeekend(w.id);
-      return;
-    }
-  }
-}
-
-function isEventLocked(weekendId, eventId) {
-  return !!state.lock?.[weekendId]?.[eventId];
-}
-
-function isWeekendFullyLocked(weekend) {
-  return weekend.events.every(e => isEventLocked(weekend.id, e.id));
-}
-
-
-function weekendHasOpenPicks(weekend){
-  // "open" means at least one event is not locked
-  return weekend.events.some(e => !isEventLocked(weekend.id, e.id));
-}
-
-function weekendHasOpenResults(weekend){
-  // "open" means results are not fully entered (any blank/0 for any driver for any event in the weekend)
-  return weekend.events.some(e => {
-    const evRes = state.results?.[e.id] || {};
-    return drivers.some(d => !evRes[d.driverId] || Number(evRes[d.driverId]) <= 0);
-  });
-}
-
-function selectWeekendByIndex(i){
-  const clamped = Math.max(0, Math.min(weekends.length - 1, i));
-  setSelectedWeekend(weekends[clamped].id);
-}
-
-function findNextWeekend(fromIndex, predicate){
-  for (let i = fromIndex + 1; i < weekends.length; i++){
-    if (predicate(weekends[i])) return i;
-  }
-  return -1;
-}
-
-
-/* =========================================================
-   Jolpica RESULTS IMPORT
-   ========================================================= */
-
-function jolpicaRoundForWeekend(weekend) {
-  return weekend.jolpicaRound || weekend.round || weekend.id;
-}
-
-function jolpicaUrlForEvent(weekend, event) {
-  const round = jolpicaRoundForWeekend(weekend);
-  const endpoint = event.type === "SP" ? "sprint" : "results";
-  return `${jolpica_BASE}/${jolpica_SEASON}/${round}/${endpoint}.json`;
-}
-
-function localDriverIdFromjolpica(jolpicaDriverId) {
-  if (!jolpicaDriverId) return "";
-  const normalized = String(jolpicaDriverId).toLowerCase();
-  if (drivers.some(d => d.driverId === normalized)) return normalized;
-  return jolpica_DRIVER_ID_ALIASES[normalized] || "";
-}
-
-function extractjolpicaClassifications(data, eventType) {
-  const races = data?.MRData?.RaceTable?.Races || [];
-  const race = races[0];
-  if (!race) return [];
-  return eventType === "SP" ? (race.SprintResults || []) : (race.Results || []);
-}
-
-async function fetchjolpicaResultsForEvent(weekend, event) {
-  const url = jolpicaUrlForEvent(weekend, event);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${event.label}: Jolpica returned ${res.status}`);
-
-  const data = await res.json();
-  const classifications = extractjolpicaClassifications(data, event.type);
-  if (!classifications.length) throw new Error(`${event.label}: no ${event.type === "SP" ? "sprint" : "race"} results found`);
-
-  if (!state.results[event.id]) state.results[event.id] = {};
-
-  const imported = [];
-  const unmatched = [];
-  for (const row of classifications) {
-    const jolpicaDriverId = row?.Driver?.driverId || "";
-    const localDriverId = localDriverIdFromjolpica(jolpicaDriverId);
-    const place = Number(row.positionOrder || row.position || 0);
-    if (!localDriverId || !place) {
-      unmatched.push(jolpicaDriverId || "unknown");
-      continue;
-    }
-    state.results[event.id][localDriverId] = place;
-    imported.push(localDriverId);
-  }
-
-  return { eventId: event.id, label: event.label, imported, unmatched, url };
-}
-
-async function fetchjolpicaResultsForSelectedWeekend() {
-  const weekend = weekends.find(w => w.id === state.ui.selectedWeekendId) || weekends[0];
-  setSaveStatus("Fetching jolpica…");
-
-  const summaries = [];
-  const errors = [];
-  for (const event of weekend.events) {
-    try {
-      summaries.push(await fetchjolpicaResultsForEvent(weekend, event));
-    } catch (err) {
-      errors.push(err.message || String(err));
-    }
-  }
-
-  saveState();
-  render();
-
-  const importedCount = summaries.reduce((sum, item) => sum + item.imported.length, 0);
-  const unmatched = summaries.flatMap(item => item.unmatched);
-  const lines = [];
-  if (importedCount) lines.push(`Imported ${importedCount} result entries from Jolpica.`);
-  if (unmatched.length) lines.push(`Unmatched Jolpica driver IDs: ${[...new Set(unmatched)].join(", ")}`);
-  if (errors.length) lines.push(`Skipped: ${errors.join(" | ")}`);
-  if (!lines.length) lines.push("No Jolpica results were imported.");
-  alert(lines.join("\n"));
-}
-
-async function fetchjolpicaResultsForAllWeekends() {
-  setSaveStatus("Fetching Jolpica…");
-  const summaries = [];
-  const errors = [];
-
-  for (const weekend of weekends) {
-    for (const event of weekend.events) {
-      try {
-        summaries.push(await fetchjolpicaResultsForEvent(weekend, event));
-      } catch (err) {
-        errors.push(err.message || String(err));
-      }
-    }
-  }
-
-  saveState();
-  render();
-
-  const importedCount = summaries.reduce((sum, item) => sum + item.imported.length, 0);
-  const unmatched = summaries.flatMap(item => item.unmatched);
-  const lines = [`Imported ${importedCount} result entries from Jolpica.`];
-  if (unmatched.length) lines.push(`Unmatched Jolpica driver IDs: ${[...new Set(unmatched)].join(", ")}`);
-  if (errors.length) lines.push(`Skipped ${errors.length} event(s) with no available Jolpica data yet.`);
-  alert(lines.join("\n"));
-}
-
-/* =========================================================
-   SCORING
-   ========================================================= */
-
-function pointsFor(eventType, place) {
-  if (!place || place <= 0) return 0;
-  if (eventType === "GP") return pointsGP[place] || 0;
-  if (eventType === "SP") return pointsSP[place] || 0;
-  return 0;
+function pointsForEventDriver(event, driverId) {
+  if (!driverId) return 0;
+  const place = Number(state.results?.[event.id]?.[driverId]);
+  if (!place || place < 1) return 0;
+  const table = event.type === "SP" ? pointsSP : pointsGP;
+  return table[place] || 0;
 }
 
 function computeDriverTotals() {
   const totals = {};
   for (const d of drivers) totals[d.driverId] = 0;
-
   for (const e of events) {
-    const evRes = state.results[e.id] || {};
-    for (const d of drivers) {
-      const place = Number(evRes[d.driverId] || 0);
-      totals[d.driverId] += pointsFor(e.type, place);
+    const table = e.type === "SP" ? pointsSP : pointsGP;
+    const res = state.results[e.id] || {};
+    for (const [driverId, placeRaw] of Object.entries(res)) {
+      const place = Number(placeRaw);
+      if (place >= 1 && table[place]) {
+        totals[driverId] = (totals[driverId] || 0) + table[place];
+      }
     }
   }
   return totals;
 }
 
 function computeTeamTotals(driverTotals) {
-  const teamTotals = {};
-  for (const t of teams) teamTotals[t] = 0;
+  const totals = {};
+  for (const t of teams) totals[t] = 0;
   for (const d of drivers) {
-    teamTotals[d.team] = (teamTotals[d.team] || 0) + (driverTotals[d.driverId] || 0);
+    totals[d.team] = (totals[d.team] || 0) + (driverTotals[d.driverId] || 0);
   }
-  return teamTotals;
+  return totals;
 }
 
-function computeWeekendPlayerPoints(weekend, player) {
-  let sum = 0;
-  for (const e of weekend.events) {
-    const pickDriverId = state.weeklyPick?.[weekend.id]?.[player]?.[e.id] || "";
-    if (!pickDriverId) continue;
-    const place = Number((state.results[e.id] || {})[pickDriverId] || 0);
-    sum += pointsFor(e.type, place);
-  }
-  return sum;
-}
-
-function computeSeasonPickTotalForPlayer(player, driverTotals, teamTotals) {
-  const pick = state.seasonPicks[player];
-  const dPts = pick?.driverId ? (driverTotals[pick.driverId] || 0) : 0;
-  const tPts = pick?.teamName ? (teamTotals[pick.teamName] || 0) : 0;
+function computeSeasonPickTotal(player, driverTotals, teamTotals) {
+  const sp = state.seasonPicks[player] || {};
+  const dPts = sp.driverId ? (driverTotals[sp.driverId] || 0) : 0;
+  const tPts = sp.teamName ? (teamTotals[sp.teamName] || 0) : 0;
   return dPts + tPts;
 }
 
-function computeWeekendWinner(weekend) {
+function evaluateWeekend(weekend) {
   const driverTotals = computeDriverTotals();
   const teamTotals = computeTeamTotals(driverTotals);
 
   const scores = players.map(p => {
-    const picks = {};
-    for (const e of weekend.events) picks[e.id] = state.weeklyPick?.[weekend.id]?.[p]?.[e.id] || "";
-    const weekendPts = computeWeekendPlayerPoints(weekend, p);
-    const seasonTiePts = computeSeasonPickTotalForPlayer(p, driverTotals, teamTotals);
-    return { player: p, picks, weekendPts, seasonTiePts };
+    let pts = 0;
+    const eventBreakdown = [];
+    for (const e of weekend.events) {
+      const picked = state.weeklyPick?.[weekend.id]?.[p]?.[e.id] || "";
+      const ePts = pointsForEventDriver(e, picked);
+      pts += ePts;
+      eventBreakdown.push({ event: e, driverId: picked, pts: ePts });
+    }
+    const seasonTiebreak = computeSeasonPickTotal(p, driverTotals, teamTotals);
+    return { player: p, pts, seasonTiebreak, eventBreakdown };
   });
 
-  const maxWeekend = Math.max(...scores.map(s => s.weekendPts));
-  const topWeekend = scores.filter(s => s.weekendPts === maxWeekend);
-
-  if (topWeekend.length === 1 && maxWeekend > 0) {
-    return { type: "winner", winner: topWeekend[0].player, scores };
+  const hasAnyResults = weekend.events.some(e => Object.keys(state.results[e.id] || {}).length > 0);
+  if (!hasAnyResults) {
+    return { scores, status: "pending", winnerLabel: "Results not entered yet." };
   }
 
-  const allSameWeekend = scores.every(s => s.weekendPts === scores[0].weekendPts);
-  if (allSameWeekend && maxWeekend === 0) {
-    const maxTie = Math.max(...scores.map(s => s.seasonTiePts));
-    const topTie = scores.filter(s => s.seasonTiePts === maxTie);
-    if (topTie.length === 1) return { type: "tiebreak_winner", winner: topTie[0].player, scores };
-    return { type: "tie", winners: topTie.map(x => x.player), scores, tieReason:"season" };
+  const maxPts = Math.max(...scores.map(s => s.pts));
+  if (maxPts > 0) {
+    const top = scores.filter(s => s.pts === maxPts);
+    if (top.length === 1) {
+      return { scores, status: "decided", winnerLabel: `${top[0].player} wins the week (${maxPts} pts)!` };
+    }
+    return { scores, status: "tie", winnerLabel: `Tie at ${maxPts} pts (${top.map(t => t.player).join(" & ")})!` };
   }
 
-  return { type:"tie", winners: topWeekend.map(x => x.player), scores, tieReason:"weekend" };
+  // All zero -> tiebreak via season picks
+  const maxTb = Math.max(...scores.map(s => s.seasonTiebreak));
+  const tbTop = scores.filter(s => s.seasonTiebreak === maxTb);
+  if (tbTop.length === 1 && maxTb > 0) {
+    return {
+      scores,
+      status: "tiebreak",
+      winnerLabel: `0–0 Draw! ${tbTop[0].player} wins on Season Picks tiebreak (${maxTb} pts).`
+    };
+  }
+  return { scores, status: "tie", winnerLabel: "0–0 Draw (tiebreak also tied)." };
 }
 
-
-function hasWeekendOccurred(weekend) {
-  // Treat a weekend as occurred only after every event in that weekend
-  // has at least one entered finishing place. This keeps future weekends
-  // off the Weekly Winners page until results exist.
-  return weekend.events.every(e => {
-    const evRes = state.results?.[e.id] || {};
-    return Object.values(evRes).some(place => Number(place || 0) > 0);
-  });
+function getSelectedWeekend() {
+  return weekends.find(w => w.id === state.ui.selectedWeekendId) || weekends[0];
 }
 
-function weeklyWinnerDisplay(winner) {
-  if (!winner) return "";
-  if (winner.type === "winner") return winner.winner;
-  if (winner.type === "tiebreak_winner") return `${winner.winner} <span class="pill">tiebreak</span>`;
-  if (winner.type === "tie") return `Tie: ${winner.winners.join(" & ")}`;
-  return "";
+function setView(view) {
+  state.ui.view = view;
+  saveState(false);
+  render();
+}
+
+function setSelectedWeekend(id) {
+  state.ui.selectedWeekendId = id;
+  saveState(false);
+  render();
+}
+
+function selectWeekendByIndex(idx) {
+  if (idx < 0 || idx >= weekends.length) return;
+  setSelectedWeekend(weekends[idx].id);
+}
+
+function weekendHasOpenPicks(w) {
+  return w.events.some(e => !state.eventLocks[e.id]);
+}
+
+function weekendHasOpenResults(w) {
+  return w.events.some(e => Object.keys(state.results[e.id] || {}).length === 0);
+}
+
+function findNextWeekend(startIdx, predicate) {
+  for (let i = startIdx + 1; i < weekends.length; i++) {
+    if (predicate(weekends[i])) return i;
+  }
+  return -1;
+}
+
+/* =========================================================
+   JOLPICA API FETCH
+========================================================= */
+function jolpicaRoundForWeekend(weekend) {
+  return weekend.id;
+}
+
+function normalizeJolpicaDriverId(rawId) {
+  if (!rawId) return "";
+  const lower = String(rawId).toLowerCase();
+  if (driverById[lower]) return lower;
+  if (jolpica_DRIVER_ID_ALIASES[lower]) return jolpica_DRIVER_ID_ALIASES[lower];
+  return lower;
+}
+
+async function fetchJolpicaForWeekend(weekend, silent = false) {
+  const round = jolpicaRoundForWeekend(weekend);
+  let updatedCount = 0;
+
+  for (const ev of weekend.events) {
+    const endpoint = ev.type === "SP"
+      ? `${JOLPICA_BASE}/${jolpica_SEASON}/${round}/sprint.json`
+      : `${JOLPICA_BASE}/${jolpica_SEASON}/${round}/results.json`;
+
+    const res = await fetch(endpoint);
+    if (!res.ok) continue;
+    const json = await res.json();
+    const raceObj = json?.MRData?.RaceTable?.Races?.[0];
+    const list = ev.type === "SP" ? raceObj?.SprintResults : raceObj?.Results;
+    if (!Array.isArray(list) || list.length === 0) continue;
+
+    const nextMap = {};
+    for (const item of list) {
+      const pos = Number(item.position);
+      const did = normalizeJolpicaDriverId(item.Driver?.driverId);
+      if (pos >= 1 && driverById[did]) {
+        nextMap[did] = pos;
+      }
+    }
+    if (Object.keys(nextMap).length > 0) {
+      state.results[ev.id] = nextMap;
+      updatedCount++;
+    }
+  }
+
+  if (updatedCount > 0) {
+    saveState(true);
+    render();
+  } else if (!silent) {
+    alert(`No Jolpica results available yet for ${weekend.label} (${jolpica_SEASON} Round ${round}).`);
+  }
+  return updatedCount;
+}
+
+async function fetchjolpicaResultsForSelectedWeekend() {
+  const weekend = getSelectedWeekend();
+  try {
+    await fetchJolpicaForWeekend(weekend, false);
+  } catch (err) {
+    alert("Failed to fetch from Jolpica: " + err.message);
+  }
+}
+
+async function fetchAllAvailableJolpicaResults() {
+  let totalUpdated = 0;
+  for (const w of weekends) {
+    try {
+      totalUpdated += await fetchJolpicaForWeekend(w, true);
+    } catch (e) {}
+  }
+  if (totalUpdated === 0) {
+    alert(`No ${jolpica_SEASON} results available from Jolpica yet.`);
+  }
 }
 
 /* =========================================================
    VIEWS
-   ========================================================= */
-
+========================================================= */
 function viewWeekend() {
-  const weekend = weekends.find(w => w.id === state.ui.selectedWeekendId) || weekends[0];
-  const fullyLocked = isWeekendFullyLocked(weekend);
-  const winner = computeWeekendWinner(weekend);
-
-const eventBadges = weekend.events.map(e => {
-  const style = e.type === "SP"
-    ? "background:rgba(225,6,0,.18); border-color:rgba(225,6,0,.55); color:#fff;"
-    : "background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.16); color:#fff;";
-  const when = e.dateTimeText ? `<div class="small muted">${e.dateTimeText}</div>` : "";
-  return `<span class="pill" style="${style}">
-    ${e.label} <span class="muted">(${e.type})</span>
-    ${when}
-  </span>`;
-}).join(" ");
+  const weekend = getSelectedWeekend();
+  const idx = weekends.findIndex(w => w.id === weekend.id);
+  const evalResult = evaluateWeekend(weekend);
 
   const lockButtons = weekend.events.map(e => {
-    const locked = isEventLocked(weekend.id, e.id);
+    const locked = !!state.eventLocks[e.id];
     return `
-      <button class="btn ${locked ? "" : "primary"}"
-              data-lock-weekend="${weekend.id}"
-              data-lock-event="${e.id}">
+      <button class="btn ${locked ? "" : "primary"}" data-toggle-event-lock="${e.id}">
         ${locked ? `Unlock ${e.type}` : `Lock ${e.type}`}
       </button>
     `;
   }).join("");
 
-  const winnerText = (() => {
-    if (winner.type === "winner") return `<div class="winner">Weekly Winner: ${winner.winner} 🏁</div>`;
-    if (winner.type === "tiebreak_winner") return `<div class="winner">Weekly Winner (Tiebreak): ${winner.winner} 🏁</div>
-      <div class="small">All weekly picks tied at 0 → season picks total used.</div>`;
-    if (winner.type === "tie") {
-      const why = winner.tieReason === "season" ? "Season picks total also tied." : "Weekend points tied.";
-      return `<div class="winner">Tie: ${winner.winners.join(" & ")}</div><div class="small">${why}</div>`;
-    }
-    return `<div class="winner">No winner yet</div>`;
-  })();
+  const eventBadges = weekend.events.map(e => {
+    const locked = !!state.eventLocks[e.id];
+    return `
+      <span class="pill ${locked ? "danger" : "ok"}">
+        <strong>${e.type}</strong>: ${e.label}
+        <span class="muted">(${e.dateTimeText}) • ${locked ? "Locked" : "Open"}</span>
+      </span>
+    `;
+  }).join("");
 
-  const pickRows = players.map(p => {
-    const pts = computeWeekendPlayerPoints(weekend, p);
+  const winnerText = `
+    <div class="pill ${evalResult.status === "pending" ? "warn" : "ok"}" style="font-size:13px;">
+      <strong>Result:</strong> ${evalResult.winnerLabel}
+    </div>
+  `;
 
-    const pickControls = weekend.events.map(e => {
-      const pickId = state.weeklyPick?.[weekend.id]?.[p]?.[e.id] || "";
-      const disabled = isEventLocked(weekend.id, e.id);
-      const place = pickId ? Number((state.results[e.id] || {})[pickId] || 0) : 0;
-      const evPts = pickId ? pointsFor(e.type, place) : 0;
-
+  const pickRows = evalResult.scores.map(s => {
+    const pickCells = weekend.events.map(e => {
+      const locked = !!state.eventLocks[e.id];
+      const currentPick = state.weeklyPick?.[weekend.id]?.[s.player]?.[e.id] || "";
+      const pts = pointsForEventDriver(e, currentPick);
       return `
-        <div style="margin-bottom:10px;">
-          <div class="small">
-            <strong>${e.type}</strong> — ${e.label}
-            ${disabled ? `<span class="pill danger" style="margin-left:6px;">locked</span>` : `<span class="pill ok" style="margin-left:6px;">open</span>`}
-          </div>
-		  ${e.dateTimeText ? `<div class="small muted">${e.dateTimeText}</div>` : ""}
-
-          <div class="row" style="gap:8px; align-items:center; margin-top:6px;">
-            <select data-weekend="${weekend.id}" data-player="${p}" data-event="${e.id}" ${disabled ? "disabled":""}>
-              ${driverOptionsHTML(pickId, true)}
-            </select>
-            <span class="pill">${evPts} pts</span>
-          </div>
-
-          <div class="small" style="margin-top:6px;">
-            ${pickId ? driverChip(pickId) : `<span class="pill">(no pick)</span>`}
-            ${pickId ? `<span class="muted" style="margin-left:6px;">place: ${place || "-"}</span>` : ""}
-          </div>
+        <div style="margin-bottom:6px;">
+          <span class="small muted">${e.type}:</span>
+          <select data-week-pick="${weekend.id}" data-player="${s.player}" data-event="${e.id}" ${locked ? "disabled" : ""}>
+            ${driverOptionsHTML(currentPick, true)}
+          </select>
+          ${currentPick ? `<span style="margin-left:6px;">${driverChip(currentPick)}</span>` : ""}
+          <span class="small mono muted" style="margin-left:6px;">(${pts} pts)</span>
         </div>
       `;
     }).join("");
 
     return `
       <tr>
-        <td style="min-width:110px;"><strong>${p}</strong></td>
-        <td>${pickControls}</td>
-        <td class="right" style="min-width:110px;"><strong>${pts}</strong></td>
+        <td style="min-width:110px;"><strong>${s.player}</strong></td>
+        <td>${pickCells}</td>
+        <td class="right" style="min-width:110px;"><strong>${s.pts}</strong></td>
       </tr>
     `;
   }).join("");
 
-  const scoreDetails = winner.scores.map(s => {
-    const picksHTML = weekend.events.map(e => {
-      const id = s.picks?.[e.id] || "";
-      return `<div class="small" style="margin:4px 0;">
-        <strong>${e.type}</strong>: ${id ? driverChip(id) : `<span class="pill">(none)</span>`}
-      </div>`;
-    }).join("");
+  const scoreDetails = evalResult.scores.map(s => {
+    const desc = s.eventBreakdown.map(b => `${b.event.type}: ${b.driverId ? driverById[b.driverId]?.displayName : "none"} (${b.pts})`).join(" | ");
     return `
       <tr>
-        <td>${s.player}</td>
-        <td>${picksHTML}</td>
-        <td class="right">${s.weekendPts}</td>
-        <td class="right">${s.seasonTiePts}</td>
+        <td><strong>${s.player}</strong></td>
+        <td class="small">${desc}</td>
+        <td class="right mono">${s.pts}</td>
+        <td class="right mono">${s.seasonTiebreak}</td>
       </tr>
     `;
   }).join("");
@@ -1177,10 +1032,9 @@ const eventBadges = weekend.events.map(e => {
       <div class="card">
         <div class="row">
           <div class="grow">
-            <strong>Race Weekend</strong>
-            <div class="small">Separate picks per event (Sprint + GP), but one winner based on combined total.</div>
+            <strong>Weekly Picks</strong>
+            <div class="small">Pick one driver per session (Sprint and/or Grand Prix).</div>
           </div>
-          <span class="pill ${fullyLocked ? "danger":"ok"}">${fullyLocked ? "All Picks Locked" : "Picks Open"}</span>
         </div>
 
         <div class="divider"></div>
@@ -1189,13 +1043,13 @@ const eventBadges = weekend.events.map(e => {
           <div class="grow">
             <label class="small">Weekend</label><br/>
             <select id="weekendSelect">
-              ${weekends.map(w => `<option value="${w.id}" ${w.id===weekend.id?"selected":""}>${w.label}</option>`).join("")}
+              ${weekends.map(w => `<option value="${w.id}" ${w.id === weekend.id ? "selected" : ""}>${w.label}</option>`).join("")}
             </select>
 
             <div class="row" style="gap:8px; margin-top:8px;">
-              <button class="btn" id="btnPrevWeekend">◀ Prev</button>
+              <button class="btn" id="btnPrevWeekend" ${idx <= 0 ? "disabled" : ""}>◀ Prev</button>
               <button class="btn primary" id="btnNextOpenWeekend">Next Open</button>
-              <button class="btn" id="btnNextWeekend">Next ▶</button>
+              <button class="btn" id="btnNextWeekend" ${idx >= weekends.length - 1 ? "disabled" : ""}>Next ▶</button>
             </div>
 
             <div class="small muted" style="margin-top:6px;">${weekend.pickLockText || ""}</div>
@@ -1230,7 +1084,7 @@ const eventBadges = weekend.events.map(e => {
         <div class="divider"></div>
 
         <details>
-          <summary class="small">Tiebreak details</summary>
+          <summary class="small" style="cursor:pointer;">Tiebreak details</summary>
           <div class="small muted" style="margin:8px 0;">
             If everyone scores 0, tiebreak = season picks total so far (selected driver WDC points + selected constructor points).
           </div>
@@ -1327,12 +1181,6 @@ function viewSeason() {
           </thead>
           <tbody>${rows}</tbody>
         </table>
-
-        <div class="divider"></div>
-
-        <div class="small muted">
-          Tip: If you want this to be “commissioner-only unlock,” I can make the lock one-way (lock only, no unlock button).
-        </div>
       </div>
     </div>
   `;
@@ -1343,12 +1191,12 @@ function viewLeaderboards() {
   const teamTotals = computeTeamTotals(driverTotals);
 
   const driverRows = drivers
-    .map(d => ({ id:d.driverId, team:d.team, pts:driverTotals[d.driverId] || 0 }))
-    .sort((a,b) => b.pts - a.pts);
+    .map(d => ({ id: d.driverId, team: d.team, pts: driverTotals[d.driverId] || 0 }))
+    .sort((a, b) => b.pts - a.pts);
 
   const teamRows = Object.entries(teamTotals)
     .map(([team, pts]) => ({ team, pts }))
-    .sort((a,b) => b.pts - a.pts);
+    .sort((a, b) => b.pts - a.pts);
 
   return `
     <div class="grid two">
@@ -1362,7 +1210,7 @@ function viewLeaderboards() {
               ${driverRows.map(r => `
                 <tr>
                   <td>${driverChip(r.id)}</td>
-                  <td class="team-cell" style="${teamStyle(r.team)}">${r.team}</td>
+                  <td style="${teamStyle(r.team)}">${r.team}</td>
                   <td class="right"><strong>${r.pts}</strong></td>
                 </tr>
               `).join("")}
@@ -1373,14 +1221,14 @@ function viewLeaderboards() {
 
       <div class="card">
         <strong>Constructors</strong>
-        <div class="small">Sum of both drivers per team.</div>
+        <div class="small">Combined driver points per team.</div>
         <div class="scroll" style="margin-top:10px;">
           <table>
-            <thead><tr><th>Team</th><th class="right">Pts</th></tr></thead>
+            <thead><tr><th>Constructor</th><th class="right">Pts</th></tr></thead>
             <tbody>
               ${teamRows.map(r => `
                 <tr>
-                  <td class="team-cell" style="${teamStyle(r.team)}">${r.team}</td>
+                  <td>${teamChip(r.team)}</td>
                   <td class="right"><strong>${r.pts}</strong></td>
                 </tr>
               `).join("")}
@@ -1392,16 +1240,24 @@ function viewLeaderboards() {
   `;
 }
 
-
 function viewWeeklyWinners() {
-  const occurredWeekends = weekends.filter(hasWeekendOccurred);
+  const tally = {};
+  for (const p of players) tally[p] = 0;
 
-  const rows = occurredWeekends.map(w => {
-    const winner = computeWeekendWinner(w);
+  const rows = weekends.map(w => {
+    const res = evaluateWeekend(w);
+    const p1 = res.scores[0];
+    const p2 = res.scores[1];
+    if (res.status === "decided" || res.status === "tiebreak") {
+      const winScore = res.scores.slice().sort((a, b) => (b.pts - a.pts) || (b.seasonTiebreak - a.seasonTiebreak))[0];
+      if (winScore) tally[winScore.player] = (tally[winScore.player] || 0) + 1;
+    }
     return `
       <tr>
         <td><strong>${w.label}</strong></td>
-        <td>${weeklyWinnerDisplay(winner)}</td>
+        <td class="right mono">${p1 ? p1.pts : 0}</td>
+        <td class="right mono">${p2 ? p2.pts : 0}</td>
+        <td>${res.winnerLabel}</td>
       </tr>
     `;
   }).join("");
@@ -1411,55 +1267,54 @@ function viewWeeklyWinners() {
       <div class="card">
         <div class="row">
           <div class="grow">
-            <strong>Weekly Winners</strong>
-            <div class="small">Race weekends are shown only after results have been entered for that weekend.</div>
+            <strong>Weekly Dinner Winners</strong>
+            <div class="small">Season summary across all ${weekends.length} race weekends.</div>
           </div>
-          <span class="pill">${occurredWeekends.length} completed</span>
+          ${players.map(p => `<span class="pill ok"><strong>${p}:</strong> ${tally[p]} wins</span>`).join("")}
         </div>
-
         <div class="divider"></div>
-
-        ${occurredWeekends.length ? `
+        <div class="scroll">
           <table>
             <thead>
               <tr>
-                <th>Race Weekend</th>
-                <th>Winner</th>
+                <th>Weekend</th>
+                <th class="right">${players[0]}</th>
+                <th class="right">${players[1]}</th>
+                <th>Outcome</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
           </table>
-        ` : `<div class="small muted">No completed race weekends yet.</div>`}
+        </div>
       </div>
     </div>
   `;
 }
 
 function viewResults() {
-  const weekend = weekends.find(w => w.id === state.ui.selectedWeekendId) || weekends[0];
+  const weekend = getSelectedWeekend();
+  const idx = weekends.findIndex(w => w.id === weekend.id);
 
-  // Navigation helpers
-  const idx = Math.max(0, weekends.findIndex(w => w.id === weekend.id));
+  const eventCards = weekend.events.map(ev => {
+    const resMap = state.results[ev.id] || {};
+    const sortedDrivers = drivers.slice().sort((a, b) => {
+      const pa = Number(resMap[a.driverId]) || 999;
+      const pb = Number(resMap[b.driverId]) || 999;
+      if (pa !== pb) return pa - pb;
+      return a.displayName.localeCompare(b.displayName);
+    });
 
-  const eventCards = weekend.events.map(e => {
-    const when = e.dateTimeText ? `<div class="small muted">${e.dateTimeText}</div>` : "";
-    const rows = drivers.map(d => {
-      const place = (state.results?.[e.id] || {})[d.driverId] ?? "";
-      const pts = pointsFor(e.type, Number(place || 0));
+    const rows = sortedDrivers.map(d => {
+      const val = resMap[d.driverId] || "";
+      const pts = val ? pointsForEventDriver(ev, d.driverId) : 0;
       return `
         <tr>
           <td>${driverChip(d.driverId)}</td>
-          <td class="team-cell" style="${teamStyle(d.team)}">${d.team}</td>
-          <td style="min-width:120px;">
-            <div class="row" style="gap:8px; align-items:center;">
-              <input type="number" min="0" step="1"
-                data-driver="${d.driverId}" data-event="${e.id}"
-                value="${place}"
-                title="Place (blank/0 = no result)"
-              />
-              <span class="pill">${pts} pts</span>
-            </div>
+          <td>
+            <input type="number" min="1" max="22" placeholder="—"
+              data-res-event="${ev.id}" data-res-driver="${d.driverId}" value="${val}" />
           </td>
+          <td class="right mono">${pts}</td>
         </tr>
       `;
     }).join("");
@@ -1468,22 +1323,18 @@ function viewResults() {
       <div class="card">
         <div class="row">
           <div class="grow">
-            <strong>${e.type} — ${e.label}</strong>
-            ${when}
-            <div class="small muted">Jolpica fills finishing places automatically. You can still edit any result manually.</div>
+            <strong>${ev.label}</strong>
+            <div class="small">${ev.dateTimeText}</div>
           </div>
-          <span class="pill">${e.type === "SP" ? "Sprint points (Top 8)" : "GP points (Top 10)"}</span>
+          <button class="btn" data-clear-event="${ev.id}">Clear</button>
         </div>
-
-        <div class="divider"></div>
-
-        <div class="scroll" style="max-height: 55vh;">
+        <div class="scroll" style="margin-top:10px;">
           <table>
             <thead>
               <tr>
-                <th style="min-width:220px;">Driver</th>
-                <th style="min-width:160px;">Team</th>
-                <th>Result</th>
+                <th>Driver</th>
+                <th>Place</th>
+                <th class="right">Pts</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
@@ -1512,15 +1363,17 @@ function viewResults() {
           <div class="grow">
             <label class="small">Weekend</label><br/>
             <select id="resultsWeekendSelect">
-              ${weekends.map(w => `<option value="${w.id}" ${w.id===weekend.id?"selected":""}>${w.label}</option>`).join("")}
+              ${weekends.map(w => `<option value="${w.id}" ${w.id === weekend.id ? "selected" : ""}>${w.label}</option>`).join("")}
             </select>
-            <div class="small muted" style="margin-top:6px;">Jolpica lookup uses season <span class="mono">${jolpica_SEASON}</span> and round <span class="mono">${jolpicaRoundForWeekend(weekend)}</span>. You only need to edit event names if the round numbers stop matching.</div>
+            <div class="small muted" style="margin-top:6px;">
+              Jolpica lookup uses season <span class="mono">${jolpica_SEASON}</span> and round <span class="mono">${jolpicaRoundForWeekend(weekend)}</span>.
+            </div>
           </div>
 
           <div class="row" style="justify-content:flex-end;">
-            <button class="btn" id="resultsPrev" ${idx<=0 ? "disabled":""}>Prev</button>
+            <button class="btn" id="resultsPrev" ${idx <= 0 ? "disabled" : ""}>Prev</button>
             <button class="btn primary" id="resultsNextOpen">Next Open</button>
-            <button class="btn" id="resultsNext" ${idx>=weekends.length-1 ? "disabled":""}>Next</button>
+            <button class="btn" id="resultsNext" ${idx >= weekends.length - 1 ? "disabled" : ""}>Next</button>
           </div>
         </div>
       </div>
@@ -1531,15 +1384,15 @@ function viewResults() {
 
       <div class="card">
         <details>
-          <summary class="small">Points table</summary>
+          <summary class="small" style="cursor:pointer;">Points table</summary>
           <div class="row" style="align-items:flex-start; margin-top:8px;">
             <div class="card grow">
               <strong>Grand Prix</strong>
-              <div class="small mono">${Object.entries(pointsGP).map(([k,v])=>`P${k}:${v}`).join("  ")}</div>
+              <div class="small mono">${Object.entries(pointsGP).map(([k, v]) => `P${k}:${v}`).join("  ")}</div>
             </div>
             <div class="card grow">
               <strong>Sprint</strong>
-              <div class="small mono">${Object.entries(pointsSP).map(([k,v])=>`P${k}:${v}`).join("  ")}</div>
+              <div class="small mono">${Object.entries(pointsSP).map(([k, v]) => `P${k}:${v}`).join("  ")}</div>
             </div>
           </div>
         </details>
@@ -1548,11 +1401,9 @@ function viewResults() {
   `;
 }
 
-
 /* =========================================================
    RENDER + WIRING
-   ========================================================= */
-
+========================================================= */
 function render() {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === state.ui.view));
 
@@ -1566,70 +1417,74 @@ function render() {
   else if (view === "results") el.innerHTML = viewResults();
   else el.innerHTML = viewWeekend();
 
-  wireViewHandlers();
-}
-
-function wireViewHandlers() {
-  // Weekend select
+  // Weekend selector & nav
   const weekendSelect = document.getElementById("weekendSelect");
-  if (weekendSelect) weekendSelect.addEventListener("change", (e) => setSelectedWeekend(e.target.value));
-
-  // Next/Prev shortcuts
+  if (weekendSelect) {
+    weekendSelect.addEventListener("change", e => setSelectedWeekend(e.target.value));
+  }
   const btnPrevWeekend = document.getElementById("btnPrevWeekend");
-  if (btnPrevWeekend) btnPrevWeekend.addEventListener("click", () => goPrevWeekend());
-
+  if (btnPrevWeekend) {
+    btnPrevWeekend.addEventListener("click", () => {
+      const idx = Math.max(0, weekends.findIndex(w => w.id === state.ui.selectedWeekendId));
+      selectWeekendByIndex(idx - 1);
+    });
+  }
   const btnNextWeekend = document.getElementById("btnNextWeekend");
-  if (btnNextWeekend) btnNextWeekend.addEventListener("click", () => goNextWeekend());
-
+  if (btnNextWeekend) {
+    btnNextWeekend.addEventListener("click", () => {
+      const idx = Math.max(0, weekends.findIndex(w => w.id === state.ui.selectedWeekendId));
+      selectWeekendByIndex(idx + 1);
+    });
+  }
   const btnNextOpenWeekend = document.getElementById("btnNextOpenWeekend");
-  if (btnNextOpenWeekend) btnNextOpenWeekend.addEventListener("click", () => goNextOpenWeekend());
+  if (btnNextOpenWeekend) {
+    btnNextOpenWeekend.addEventListener("click", () => {
+      const idx = Math.max(0, weekends.findIndex(w => w.id === state.ui.selectedWeekendId));
+      const nextIdx = findNextWeekend(idx, weekendHasOpenPicks);
+      if (nextIdx === -1) {
+        alert("No later weekends with open picks found.");
+        return;
+      }
+      selectWeekendByIndex(nextIdx);
+    });
+  }
 
-  // Per-event lock buttons
-  document.querySelectorAll('button[data-lock-weekend][data-lock-event]').forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      const wId = e.target.dataset.lockWeekend;
-      const evId = e.target.dataset.lockEvent;
-      if (!state.lock[wId]) state.lock[wId] = {};
-      state.lock[wId][evId] = !state.lock[wId][evId];
-      saveState();
+  // Event locks
+  document.querySelectorAll("[data-toggle-event-lock]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const evId = btn.dataset.toggleEventLock;
+      state.eventLocks[evId] = !state.eventLocks[evId];
+      saveState(true);
       render();
     });
   });
 
-  // Per-event weekly pick selects
-  document.querySelectorAll('select[data-weekend][data-player][data-event]').forEach(sel => {
-    sel.addEventListener("change", (e) => {
-      const wId = e.target.dataset.weekend;
-      const player = e.target.dataset.player;
-      const eventId = e.target.dataset.event;
-      if (!state.weeklyPick[wId]) state.weeklyPick[wId] = {};
-      if (!state.weeklyPick[wId][player]) state.weeklyPick[wId][player] = {};
-      state.weeklyPick[wId][player][eventId] = e.target.value;
-      saveState();
+  // Weekly picks
+  document.querySelectorAll("[data-week-pick]").forEach(sel => {
+    sel.addEventListener("change", () => {
+      const { weekPick, player, event } = sel.dataset;
+      state.weeklyPick[weekPick][player][event] = sel.value;
+      saveState(true);
       render();
     });
   });
 
-  // Season picks
-  document.querySelectorAll('select[data-season]').forEach(sel => {
-    sel.addEventListener("change", (e) => {
-      if (state.seasonLock) return; // hard guard
-      const kind = e.target.dataset.season;
-      const player = e.target.dataset.player;
-      if (!state.seasonPicks[player]) state.seasonPicks[player] = { driverId: "", teamName: "" };
-      if (kind === "driver") state.seasonPicks[player].driverId = e.target.value;
-      if (kind === "team") state.seasonPicks[player].teamName = e.target.value;
-      saveState();
+  // Season picks & lock
+  document.querySelectorAll("[data-season]").forEach(sel => {
+    sel.addEventListener("change", () => {
+      const { season, player } = sel.dataset;
+      if (season === "driver") state.seasonPicks[player].driverId = sel.value;
+      if (season === "team") state.seasonPicks[player].teamName = sel.value;
+      saveState(true);
       render();
     });
   });
 
-  // Season lock button
   const toggleSeasonLock = document.getElementById("toggleSeasonLock");
   if (toggleSeasonLock) {
     toggleSeasonLock.addEventListener("click", () => {
       state.seasonLock = !state.seasonLock;
-      saveState();
+      saveState(true);
       render();
     });
   }
@@ -1639,8 +1494,11 @@ function wireViewHandlers() {
   if (resultsFetchjolpica) {
     resultsFetchjolpica.addEventListener("click", async () => {
       resultsFetchjolpica.disabled = true;
-      try { await fetchjolpicaResultsForSelectedWeekend(); }
-      finally { resultsFetchjolpica.disabled = false; }
+      try {
+        await fetchjolpicaResultsForSelectedWeekend();
+      } finally {
+        resultsFetchjolpica.disabled = false;
+      }
     });
   }
 
@@ -1648,46 +1506,43 @@ function wireViewHandlers() {
   if (resultsFetchAlljolpica) {
     resultsFetchAlljolpica.addEventListener("click", async () => {
       resultsFetchAlljolpica.disabled = true;
-      try { await fetchjolpicaResultsForAllWeekends(); }
-      finally { resultsFetchAlljolpica.disabled = false; }
+      try {
+        await fetchAllAvailableJolpicaResults();
+      } finally {
+        resultsFetchAlljolpica.disabled = false;
+      }
     });
   }
 
-  // Results inputs
-  document.querySelectorAll('input[type="number"][data-event]').forEach(inp => {
-    inp.addEventListener("input", (e) => {
-      const driverId = e.target.dataset.driver;
-      const eventId = e.target.dataset.event;
-      const raw = e.target.value;
-      const val = raw === "" ? "" : Number(raw);
-
-      if (!state.results[eventId]) state.results[eventId] = {};
-      if (val === "") delete state.results[eventId][driverId];
-      else state.results[eventId][driverId] = val;
-
-      // Update only the points pill beside this field, without re-rendering the page
-      const ev = events.find(ev => ev.id === eventId);
-      const row = e.target.closest("tr");
-      const pill = row ? row.querySelector(".pill") : null;
-      if (pill) {
-        const pts = pointsFor(ev?.type, Number(raw || 0));
-        pill.textContent = `${pts} pts`;
-      }
-    });
-
+  // Manual results inputs & clear
+  document.querySelectorAll("[data-res-event]").forEach(inp => {
     inp.addEventListener("change", () => {
-      saveState();
+      const { resEvent, resDriver } = inp.dataset;
+      const val = Number(inp.value);
+      if (!state.results[resEvent]) state.results[resEvent] = {};
+      if (val >= 1 && val <= 22) {
+        state.results[resEvent][resDriver] = val;
+      } else {
+        delete state.results[resEvent][resDriver];
+      }
+      saveState(true);
+      render();
     });
+  });
 
-    inp.addEventListener("blur", () => {
-      saveState();
+  document.querySelectorAll("[data-clear-event]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const evId = btn.dataset.clearEvent;
+      state.results[evId] = {};
+      saveState(true);
+      render();
     });
   });
 
   // Results weekend select + navigation
   const resultsWeekendSelect = document.getElementById("resultsWeekendSelect");
   if (resultsWeekendSelect) {
-    resultsWeekendSelect.addEventListener("change", (e) => setSelectedWeekend(e.target.value));
+    resultsWeekendSelect.addEventListener("change", e => setSelectedWeekend(e.target.value));
   }
 
   const resultsPrev = document.getElementById("resultsPrev");
@@ -1723,8 +1578,20 @@ function wireViewHandlers() {
 document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.view)));
 
 /* =========================================================
-   RESET / EXPORT / IMPORT
-   ========================================================= */
+   RELOAD / EXPORT / IMPORT
+========================================================= */
+document.getElementById("btnReloadServer").addEventListener("click", async () => {
+  setSyncStatus("Reloading...", "warn");
+  try {
+    state = await loadStateFromServer();
+    saveLocalCache();
+    setSyncStatus("Synced", "ok");
+    render();
+  } catch (err) {
+    console.error("Reload failed:", err);
+    setSyncStatus("Offline (local cache)", "danger");
+  }
+});
 
 document.getElementById("btnExport").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -1736,39 +1603,39 @@ document.getElementById("btnExport").addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
-document.getElementById("fileImport").addEventListener("change", async (e) => {
+document.getElementById("fileImport").addEventListener("change", async e => {
   const file = e.target.files?.[0];
   if (!file) return;
-  const text = await file.text();
-
   try {
-    const imported = JSON.parse(text);
-    state = hydrateState(imported);
-    saveState();
+    const text = await file.text();
+    state = hydrateState(JSON.parse(text));
+    saveState(true);
     render();
-    alert("Imported!");
-  } catch {
-    alert("Import failed. Make sure it's a valid JSON export from this app.");
+  } catch (err) {
+    alert("Invalid JSON file: " + err.message);
   } finally {
     e.target.value = "";
   }
 });
-async function initApp(){
-  setSaveStatus("Loading…");
+
+/* =========================================================
+   INIT
+========================================================= */
+async function initApp() {
+  state = loadLocalCache();
+  render();
   try {
     state = await loadStateFromServer();
-    setSaveStatus("Loaded");
-  } catch (e) {
-    state = loadStateFromLocalCache();
-    setSaveStatus("Offline (local cache)");
+    saveLocalCache();
+    setSyncStatus("Synced", "ok");
+    render();
+  } catch (err) {
+    console.warn("Using local cache; server load failed:", err);
+    setSyncStatus("Offline (local cache)", "danger");
   }
-  setTimeout(() => setSaveStatus(""), 1200);
-  render();
 }
 
 initApp();
 </script>
-
-  </div>
 </body>
 </html>
