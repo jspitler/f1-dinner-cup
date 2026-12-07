@@ -664,10 +664,15 @@ function hydrateState(parsed) {
 }
 
 async function loadStateFromServer() {
-  const res = await fetch(`${API_BASE}/state`, { method: "GET" });
+  const res = await fetch(`${API_BASE}/state`, {
+    method: "GET",
+    credentials: "include",
+  });
   if (!res.ok) throw new Error("Failed to load state");
   const data = await res.json();
-  if (!data || (typeof data === "object" && Object.keys(data).length === 0)) return defaultState();
+  if (!data || (typeof data === "object" && Object.keys(data).length === 0)) {
+    return defaultState();
+  }
   return hydrateState(data);
 }
 
@@ -698,6 +703,7 @@ function cacheLocally() {
 async function pushStateToServer() {
   const res = await fetch(`${API_BASE}/state`, {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(state),
   });
