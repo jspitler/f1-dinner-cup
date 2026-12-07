@@ -315,6 +315,7 @@ button:focus{
     <button class="tab" data-view="leaderboard">Standings</button>
     <button class="tab" data-view="weeklyWinners">Weekly Winners</button>
     <button class="tab" data-view="results">Commissioner Results</button>
+    <button class="tab" data-view="management">Season Management</button>
   </div>
 
   <div id="view"></div>
@@ -328,17 +329,23 @@ button:focus{
 const API_BASE = "https://f1-dinner-cup-api.spitlerj07.workers.dev";
 const jolpica_BASE = "https://api.jolpi.ca/ergast/f1";
 const requestedSeason = new URLSearchParams(location.search).get("season");
-const jolpica_SEASON = Object.hasOwn(SEASONS, requestedSeason) ? requestedSeason : "2026";
+const jolpica_SEASON = /^20[2-9][0-9]$/.test(requestedSeason || "") ? requestedSeason : "2026";
+const emptyConfig = {drivers:[],constructors:[],weekends:[],assignments:{}};
 const STORAGE_KEY = "spitler_f1_fantasy_server_cache_v1" + (jolpica_SEASON === "2026" ? "" : "_" + jolpica_SEASON);
 
 const players = ["Jason", "Erika", "Archer"];
 
-const config = SEASONS[jolpica_SEASON];
-const {drivers, constructors, weekends} = config;
-const teams = constructors.map(c => c.name).sort();
-const constructorIdByTeam = Object.fromEntries(constructors.map(c => [c.name,c.id]));
-const teamByConstructorId = Object.fromEntries(constructors.map(c => [c.id,c.name]));
-const driverMap = Object.fromEntries(drivers.map(d => [d.driverId,d]));
+let config, drivers, constructors, weekends, teams, constructorIdByTeam, teamByConstructorId, driverMap, events;
+function configure(c) {
+  config = structuredClone(c);
+  ({drivers, constructors, weekends} = config);
+  teams = constructors.map(c => c.name).sort();
+  constructorIdByTeam = Object.fromEntries(constructors.map(c => [c.name,c.id]));
+  teamByConstructorId = Object.fromEntries(constructors.map(c => [c.id,c.name]));
+  driverMap = Object.fromEntries(drivers.map(d => [d.driverId,d]));
+  events = buildAllEventsFromWeekends();
+}
+configure((SEASONS[jolpica_SEASON] || emptyConfig));
 const pointsGP = { 1:25, 2:18, 3:15, 4:12, 5:10, 6:8, 7:6, 8:4, 9:2, 10:1 };
 const pointsSP = { 1:8, 2:7, 3:6, 4:5, 5:4, 6:3, 7:2, 8:1 };
 
@@ -350,7 +357,7 @@ function buildAllEventsFromWeekends() {
   for (const w of weekends) for (const e of w.events) map.set(e.id, e);
   return [...map.values()];
 }
-const events = buildAllEventsFromWeekends();
+
 
 function defaultState() {
   const results = {};
@@ -373,6 +380,8 @@ function defaultState() {
 
   return {
     season: jolpica_SEASON,
+    configuration: structuredClone(config),
+    archived: false,
     eventTeams: {},
     results,
     seasonPicks,
@@ -387,12 +396,15 @@ function defaultState() {
 }
 
 function hydrateState(parsed) {
+  configure(parsed?.configuration || (SEASONS[jolpica_SEASON] || emptyConfig));
   const base = defaultState();
+  base.archived = !!parsed?.archived;
   if (!parsed || typeof parsed !== "object") return base;
 
   for (const ev of events) {
     base.results[ev.id] = { ...(parsed.results?.[ev.id] || {}) };
     base.eventTeams[ev.id] = { ...(parsed.eventTeams?.[ev.id] || {}) };
+    for (const id of Object.keys(base.results[ev.id])) { const t = teamByConstructorId[config.assignments?.[ev.id]?.[id]]; if (!base.eventTeams[ev.id][id] && t) base.eventTeams[ev.id][id] = t; }
   }
   for (const p of players) {
     base.seasonPicks[p] = {
@@ -511,7 +523,7 @@ function pointsFor(type, place) {
 
 function colorForTeam(team) {
   const constructorId = constructorIdByTeam[team] || team;
-  return teamColors[constructorId] || null;
+  return constructors.find(c => c.id === constructorId)?.colors || teamColors[constructorId] || null;
 }
 
 function teamStyle(team) {
@@ -524,10 +536,10 @@ function findDriver(id) {
   return driverMap[id] || null;
 }
 
-function driverChip(driverId) {
+function driverChip(driverId, eventId = "") {
   const d = findDriver(driverId);
   if (!d) return `<span class="pill">(none)</span>`;
-  const c = teamColors[d.constructorId] || { bg: "#f2f2f2", fg: "#111" };
+  const c = colorForTeam(teamForEvent(eventId, d.driverId)) || { bg: "#f2f2f2", fg: "#111" };
   return `<span class="chip" style="background:${c.bg}; color:${c.fg};"><span class="chip-dot"></span>${d.displayName}</span>`;
 }
 
@@ -536,10 +548,10 @@ function teamChip(team) {
   return `<span class="chip" style="background:${c.bg}; color:${c.fg};"><span class="chip-dot"></span>${team}</span>`;
 }
 
-function driverOptionsHTML(selectedId, includeBlank = true) {
-  const sorted = drivers.slice().sort((a, b) => a.displayName.localeCompare(b.displayName));
+function driverOptionsHTML(selectedId, includeBlank = true, eventId = "") {
+  const sorted = drivers.filter(d => !eventId || d.driverId === selectedId || config.assignments?.[eventId]?.[d.driverId]).sort((a, b) => a.displayName.localeCompare(b.displayName));
   const opts = sorted.map(d => {
-    const c = teamColors[d.constructorId] || {};
+    const c = colorForTeam(teamForEvent(eventId, d.driverId)) || {};
     const style = c.bg ? `style="background:${c.bg}; color:${c.fg};"` : "";
     return `<option value="${d.driverId}" ${d.driverId === selectedId ? "selected" : ""} ${style}>${d.displayName}</option>`;
   }).join("");
@@ -569,7 +581,7 @@ function computeDriverTotals() {
 }
 
 function teamForEvent(eventId, driverId) {
-  return state.eventTeams?.[eventId]?.[driverId] || driverMap[driverId]?.team || "";
+  return state.eventTeams?.[eventId]?.[driverId] || teamByConstructorId[config.assignments?.[eventId]?.[driverId]] || "";
 }
 function computeTeamTotals() {
   const totals = Object.fromEntries(teams.map(t => [t, 0]));
@@ -828,9 +840,9 @@ function viewWeekend() {
         <div style="margin-bottom:6px;">
           <span class="small muted">${e.type}:</span>
           <select data-weekend="${weekend.id}" data-player="${s.player}" data-event="${e.id}" ${locked ? "disabled" : ""}>
-            ${driverOptionsHTML(currentPick, true)}
+            ${driverOptionsHTML(currentPick, true, e.id)}
           </select>
-          ${currentPick ? `<span style="margin-left:6px;">${driverChip(currentPick)}</span>` : ""}
+          ${currentPick ? `<span style="margin-left:6px;">${driverChip(currentPick,e.id)}</span>` : ""}
           <span class="small mono muted" style="margin-left:6px;">(${pts} pts)</span>
         </div>
       `;
@@ -850,7 +862,7 @@ function viewWeekend() {
       const id = s.picks?.[e.id] || "";
       return `
         <div class="small" style="margin:4px 0;">
-          <strong>${e.type}</strong>: ${id ? driverChip(id) : `<span class="pill">(none)</span>`}
+          <strong>${e.type}</strong>: ${id ? driverChip(id,e.id) : `<span class="pill">(none)</span>`}
         </div>
       `;
     }).join("");
@@ -1022,7 +1034,7 @@ function viewLeaderboards() {
   const teamTotals = computeTeamTotals(driverTotals);
 
   const driverRows = drivers
-    .map(d => ({ id: d.driverId, team: d.team, pts: driverTotals[d.driverId] || 0 }))
+    .map(d => ({ id: d.driverId, team: [...new Set(events.map(e => state.eventTeams?.[e.id]?.[d.driverId]).filter(Boolean))].join(" / "), pts: driverTotals[d.driverId] || 0 }))
     .sort((a, b) => b.pts - a.pts);
 
   const teamRows = Object.entries(teamTotals)
@@ -1139,8 +1151,8 @@ function viewResults() {
       const pts = val ? pointsFor(ev.type, val) : 0;
       return `
         <tr>
-          <td>${driverChip(d.driverId)}</td>
-          <td><select data-team-event="${ev.id}" data-team-driver="${d.driverId}">${teamOptionsHTML(teamForEvent(ev.id,d.driverId), false)}</select></td>
+          <td>${driverChip(d.driverId,ev.id)}</td>
+          <td><select data-team-event="${ev.id}" data-team-driver="${d.driverId}">${teamOptionsHTML(teamForEvent(ev.id,d.driverId), true)}</select></td>
           <td>
             <input type="number" min="1" max="22" placeholder="—"
               data-res-event="${ev.id}" data-res-driver="${d.driverId}" value="${val}" />
@@ -1236,12 +1248,53 @@ function viewResults() {
 /* =========================================================
    RENDER + WIRING
 ========================================================= */
+function viewManagement() {
+  return `<div class="card grid"><strong>Season Management — ${jolpica_SEASON}</strong>
+  <div class="small">Edit independent season data below. Assignments map event IDs to driver IDs and constructor IDs. Changes do not rewrite stored result teams. IDs and existing names must remain stable.</div>
+  <button class="btn" id="archiveToggle">${state.archived ? "Reopen season" : "Archive season"}</button>
+  ${["drivers","constructors","weekends","assignments"].map(k=>`<label>${k}<textarea id="cfg-${k}" style="width:100%;min-height:160px;background:var(--bg-elev);color:var(--text)"></textarea></label>`).join("")}
+  <div class="divider"></div><strong>Quick driver assignment</strong>
+  <div class="row"><select id="assignEvent"></select><select id="assignDriver"></select><select id="assignTeam"></select><button class="btn" id="assignApply">Apply assignment</button></div>
+  <div class="small">Apply updates the assignments editor. Save season configuration to persist it.</div>
+  <button class="btn primary" id="applyConfig">Save season configuration</button></div>`;
+}
+function validConfig(c) {
+  const id = x => typeof x === "string" && /^[a-zA-Z0-9_-]+$/.test(x) && !["__proto__","constructor","prototype"].includes(x);
+  const label = x => typeof x === "string" && x.length > 0 && !/[<>&"']/ .test(x);
+  const unique = a => new Set(a).size === a.length;
+  if (![c.drivers,c.constructors,c.weekends].every(Array.isArray) || !c.assignments || typeof c.assignments !== "object" || Array.isArray(c.assignments)) throw Error("Invalid configuration shape");
+  if (!c.drivers.every(d=>id(d.driverId)&&label(d.displayName)) || !unique(c.drivers.map(d=>d.driverId))) throw Error("Invalid or duplicate driver");
+  if (!c.constructors.every(t=>id(t.id)&&label(t.name)&&(!t.colors||[t.colors.bg,t.colors.fg].every(x=>/^#[0-9a-fA-F]{6}$/.test(x)))) || !unique(c.constructors.map(t=>t.id)) || !unique(c.constructors.map(t=>t.name))) throw Error("Invalid or duplicate constructor");
+  if (!c.weekends.every(w=>id(w.id)&&label(w.label)&&Array.isArray(w.events)&&w.events.length&&w.events.every(e=>id(e.id)&&label(e.label)&&["GP","SP"].includes(e.type)&&label(e.dateTimeText))&&(!w.pickLockText||label(w.pickLockText)))) throw Error("Invalid calendar");
+  const ee=c.weekends.flatMap(w=>w.events.map(e=>e.id)); if(!unique(ee)||!unique(c.weekends.map(w=>w.id))) throw Error("Duplicate event or weekend ID");
+  for(const [e,a] of Object.entries(c.assignments)) {if(!ee.includes(e)||!a||typeof a!=="object"||Array.isArray(a)) throw Error("Invalid assignment event"); for(const [d,t] of Object.entries(a)) if(!c.drivers.some(x=>x.driverId===d)||!c.constructors.some(x=>x.id===t)) throw Error("Unknown assignment driver or team");}
+  for(const d of drivers) if(!c.drivers.some(x=>x.driverId===d.driverId)) throw Error("Keep existing driver IDs");
+  for(const t of constructors) if(!c.constructors.some(x=>x.id===t.id&&x.name===t.name)) throw Error("Keep existing constructor IDs and names");
+  for(const w of weekends) if(!c.weekends.some(x=>x.id===w.id&&w.events.every(e=>x.events.some(y=>y.id===e.id&&y.type===e.type)))) throw Error("Keep existing weekend/event IDs and types");
+}
+function wireManagement() {
+  for(const k of ["drivers","constructors","weekends","assignments"]) document.getElementById("cfg-"+k).value=JSON.stringify(config[k],null,2);
+  document.getElementById("archiveToggle").onclick=()=>{if(importingResults)return;if(!confirm(state.archived?"Reopen this season for editing?":"Archive this season?"))return;state.archived=!state.archived;saveState();render();};
+  const ae=document.getElementById("assignEvent"), ad=document.getElementById("assignDriver"), at=document.getElementById("assignTeam");
+  for(const e of events) ae.add(new Option(e.label,e.id));
+  for(const d of drivers) ad.add(new Option(d.displayName,d.driverId));
+  at.add(new Option("Inactive / reserve","")); for(const t of constructors) at.add(new Option(t.name,t.id));
+  const assignmentText=document.getElementById("cfg-assignments");
+  const refreshAssignment=()=>{try{at.value=JSON.parse(assignmentText.value)[ae.value]?.[ad.value]||"";}catch(e){alert("Invalid assignment JSON");}};
+  ae.onchange=ad.onchange=refreshAssignment;refreshAssignment();
+  document.getElementById("assignApply").onclick=()=>{try{const a=JSON.parse(assignmentText.value);a[ae.value] ||= {};if(at.value)a[ae.value][ad.value]=at.value;else delete a[ae.value][ad.value];assignmentText.value=JSON.stringify(a,null,2);}catch(e){alert(e.message);}};
+  document.getElementById("assignApply").disabled=state.archived||!events.length||!drivers.length;
+  document.getElementById("applyConfig").disabled=state.archived;
+  document.getElementById("applyConfig").onclick=()=>{try{const c=Object.fromEntries(["drivers","constructors","weekends","assignments"].map(k=>[k,JSON.parse(document.getElementById("cfg-"+k).value)]));validConfig(c);state=hydrateState({...state,configuration:c});saveState();render();}catch(e){alert(e.message);}};
+}
+
 function render() {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === state.ui.view));
 
   const el = document.getElementById("view");
   const view = state.ui.view;
-  if (!weekends.length) { el.innerHTML = `<div class="card">Season ${jolpica_SEASON} is not configured yet. Add its drivers, constructors and calendar in season-data.js.</div>`; return; }
+  if (view === "management") { el.innerHTML=viewManagement(); wireManagement(); return; }
+  if (!weekends.length) { el.innerHTML = `<div class="card">Season ${jolpica_SEASON} is not configured yet. Open Season Management to configure drivers, constructors and calendar.</div>`; return; }
 
   if (view === "weekend") el.innerHTML = viewWeekend();
   else if (view === "season") el.innerHTML = viewSeason();
@@ -1251,6 +1304,7 @@ function render() {
   else el.innerHTML = viewWeekend();
 
   wireViewHandlers();
+  if(state.archived) { for(const x of el.querySelectorAll("input,select,button")) if(!["weekendSelect","btnPrevWeekend","btnNextWeekend","resultsWeekendSelect","resultsPrev","resultsNext"].includes(x.id)) x.disabled=true; }
 }
 
 function wireViewHandlers() {
@@ -1327,7 +1381,7 @@ function wireViewHandlers() {
   const resultsFetchjolpica = document.getElementById("resultsFetchjolpica");
   if (resultsFetchjolpica) {
     resultsFetchjolpica.addEventListener("click", async () => {
-      if (importingResults) return;
+      if (importingResults || state.archived) return;
       importingResults = true;
       resultsFetchjolpica.disabled = true;
       try {
@@ -1342,7 +1396,7 @@ function wireViewHandlers() {
   const resultsFetchAlljolpica = document.getElementById("resultsFetchAlljolpica");
   if (resultsFetchAlljolpica) {
     resultsFetchAlljolpica.addEventListener("click", async () => {
-      if (importingResults) return;
+      if (importingResults || state.archived) return;
       importingResults = true;
       resultsFetchAlljolpica.disabled = true;
       try {
@@ -1357,6 +1411,7 @@ function wireViewHandlers() {
   document.querySelectorAll("[data-team-event]").forEach(sel => {
     sel.addEventListener("change", () => {
       const {teamEvent, teamDriver} = sel.dataset;
+      if(!sel.value && state.results[teamEvent]?.[teamDriver]) {alert("A recorded result must have a constructor");render();return;}
       (state.eventTeams[teamEvent] ||= {})[teamDriver] = sel.value;
       saveState(); render();
     });
@@ -1367,7 +1422,9 @@ function wireViewHandlers() {
       const { resEvent, resDriver } = inp.dataset;
       const val = Number(inp.value);
       if (!state.results[resEvent]) state.results[resEvent] = {};
-      if (val >= 1 && val <= 22) {
+      if (Number.isInteger(val) && val >= 1 && val <= 22) {
+        const team = teamForEvent(resEvent,resDriver); if(!team){alert("Select a constructor first");render();return;}
+        (state.eventTeams[resEvent] ||= {})[resDriver]=team;
         state.results[resEvent][resDriver] = val;
       } else {
         delete state.results[resEvent][resDriver];
@@ -1454,10 +1511,12 @@ document.getElementById("btnExport").addEventListener("click", () => {
 document.getElementById("fileImport").addEventListener("change", async e => {
   const file = e.target.files?.[0];
   if (!file) return;
+  if(state.archived){alert("Reopen the season before importing");e.target.value="";return;}
   try {
     const text = await file.text();
     const imported = JSON.parse(text);
     if (String(imported.season || "2026") !== jolpica_SEASON) throw new Error("Wrong season");
+    if (!imported.results || !imported.weeklyPick || !imported.seasonPicks || !imported.lock) throw new Error("Incomplete export");
     state = hydrateState(imported);
     saveState();
     render();
@@ -1488,7 +1547,7 @@ async function initApp() {
 }
 
 const seasonSelect = document.getElementById("seasonSelect");
-for (const year of Object.keys(SEASONS)) seasonSelect.add(new Option(year,year));
+for (let year=2026;year<=2099;year++) seasonSelect.add(new Option(String(year),String(year)));
 seasonSelect.value = jolpica_SEASON;
 seasonSelect.addEventListener("change", () => {
   if (dirty || importingResults) { alert("Finish syncing or export your changes before switching seasons."); seasonSelect.value = jolpica_SEASON; return; }
