@@ -536,10 +536,26 @@ function findDriver(id) {
   return driverMap[id] || null;
 }
 
+// Display-only fallback for season-wide views; scoring remains event-specific.
+function teamForDriverDisplay(driverId, eventId = "") {
+  if (eventId) return teamForEvent(eventId, driverId);
+  for (const e of [...events].reverse()) {
+    if (!Object.hasOwn(state.results?.[e.id] || {}, driverId)) continue;
+    const team = teamForEvent(e.id, driverId);
+    if (team) return team;
+  }
+  // Before a driver has any results, use their first scheduled assignment.
+  for (const e of events) {
+    const team = teamForEvent(e.id, driverId);
+    if (team) return team;
+  }
+  return "";
+}
+
 function driverChip(driverId, eventId = "") {
   const d = findDriver(driverId);
   if (!d) return `<span class="pill">(none)</span>`;
-  const c = colorForTeam(teamForEvent(eventId, d.driverId)) || { bg: "#f2f2f2", fg: "#111" };
+  const c = colorForTeam(teamForDriverDisplay(d.driverId, eventId)) || { bg: "#f2f2f2", fg: "#111" };
   return `<span class="chip" style="background:${c.bg}; color:${c.fg};"><span class="chip-dot"></span>${d.displayName}</span>`;
 }
 
@@ -551,7 +567,7 @@ function teamChip(team) {
 function driverOptionsHTML(selectedId, includeBlank = true, eventId = "") {
   const sorted = drivers.filter(d => !eventId || d.driverId === selectedId || config.assignments?.[eventId]?.[d.driverId]).sort((a, b) => a.displayName.localeCompare(b.displayName));
   const opts = sorted.map(d => {
-    const c = colorForTeam(teamForEvent(eventId, d.driverId)) || {};
+    const c = colorForTeam(teamForDriverDisplay(d.driverId, eventId)) || {};
     const style = c.bg ? `style="background:${c.bg}; color:${c.fg};"` : "";
     return `<option value="${d.driverId}" ${d.driverId === selectedId ? "selected" : ""} ${style}>${d.displayName}</option>`;
   }).join("");
